@@ -1,14 +1,14 @@
 # Journal de la séance 1 : HTML, CSS et Bootstrap
 
-|                                |                                                                                             |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| **Numéro ETU**          | ETU003361                                                                                   |
-| **Nom et prénom**       | RATOVONJANAHARY Gaylor                                                                      |
-| **Date**                 | 22/12/2026                                                                                  |
-| **Durée réelle**       | environ 6 h 30 (de 15h27 à 22h, avec les pauses)<br />mais sans les pauses environt 1h50   |
-| **Dépôt public**       | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel) |
-| **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md`                                                  |
-| **Dernier commit**       | 701c19e (merge du correctif du tableau), puis le commit de ce journal                       |
+|                                |                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| **Numéro ETU**          | ETU003361                                                                                  |
+| **Nom et prénom**       | RATOVONJANAHARY Gaylor                                                                     |
+| **Date**                 | 22/12/2026                                                                                 |
+| **Durée réelle**       | environ 6 h 30 (de 15h27 à 22h, avec les pauses)<br />mais sans les pauses environt 2h30  |
+| **Dépôt public**       | [github.com/GaylorRatovo/m1-pret-materie](https://github.com/GaylorRatovo/m1-pret-materiel) |
+| **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md`                                                 |
+| **Dernier commit**       | 701c19e (merge du correctif du tableau), puis le commit de ce journal                      |
 
 ---
 
