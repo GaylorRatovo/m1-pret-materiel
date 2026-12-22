@@ -4,20 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Équipements | Prêt de matériel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
 </head>
 <body>
-  <header>
+   <header>
     <h1>Prêt de matériel</h1>
-    <nav>
-      <a href="index.html">Accueil</a>
-      <a href="liste.html">Équipements</a>
-      <a href="formulaire.html">Nouveau prêt</a>
+    <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+            aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <div class="navbar-nav">
+            <a class="nav-link active" aria-current="page" href="#">Accueil</a>
+            <a class="nav-link" href="liste.html">Équipements</a>
+            <a class="nav-link" href="formulaire.html">Nouveau prêt</a>
+        </div>
+      </div>
     </nav>
   </header>
 
-  <main>
+  <main class="container my-4">
     <h2>Équipements</h2>
-    <table>
+    <table class="table table-striped table-hover">
       <thead>
         <tr>
           <th>Référence</th><th>Désignation</th><th>État</th><th>Action</th>
@@ -25,27 +35,28 @@
       </thead>
       <tbody>
         <tr>
-          <td>VP-001</td><td>Vidéoprojecteur</td><td>Disponible</td>
-          <td><a href="___">Voir</a></td>
+          <td>VP-001</td><td>Vidéoprojecteur</td><td><span class="badge text-bg-success">Disponible</span></td>
+          <td><a class="btn btn-sm btn-outline-primary" href="___">Voir</a></td>
         </tr>
         <tr>
-          <td>VP-002</td><td>Téléviseur</td>Prêté<td>Disponible</td>
-          <td><a href="___">Voir</a></td>
+          <td>VP-002</td><td>Téléviseur</td><td><span class="badge text-bg-warning">Prêté</span></td>
+          <td><a class="btn btn-sm btn-outline-primary" href="___">Voir</a></td>
         </tr>
         <tr>
-          <td>VP-003</td><td>Casque Bluetooth</td>En panne<td>Disponible</td>
-          <td><a href="___">Voir</a></td>
+          <td>VP-003</td><td>Casque Bluetooth</td><td><span class="badge text-bg-danger">En panne</span></td>
+          <td><a class="btn btn-sm btn-outline-primary" href="___">Voir</a></td>
         </tr>
         <tr>
-          <td>VP-004</td><td>Microphone</td>En panne<td>Disponible</td>
-          <td><a href="___">Voir</a></td>
+          <td>VP-004</td><td>Microphone</td><td><span class="badge text-bg-danger">En panne</span></td>
+          <td><a class="btn btn-sm btn-outline-primary" href="___">Voir</a></td>
         </tr>
       </tbody>
     </table>
 </main>
 
-  <footer>
+  <footer class="text-center text-body-secondary border-top py-3">
     <p>© 2026 ITUniversity</p>
   </footer>
+ <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
