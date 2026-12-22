@@ -1,14 +1,14 @@
 # Journal de la séance 1 : HTML, CSS et Bootstrap
 
-|                                |                                                                                              |
-| ------------------------------ | -------------------------------------------------------------------------------------------- |
-| **Numéro ETU**          | ETU003361                                                                                    |
-| **Nom et prénom**       | RATOVONJANAHARY Gaylor                                                                       |
-| **Date**                 | 22/01/2026                                                                                   |
-| **Durée réelle**       |                                                                                              |
-| **Dépôt public**       | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel)  |
-| **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md`                                                   |
-| **Dernier commit**       |                                                                                              |
+|                                |                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| **Numéro ETU**          | ETU003361                                                                                   |
+| **Nom et prénom**       | RATOVONJANAHARY Gaylor                                                                      |
+| **Date**                 | 22/01/2026                                                                                  |
+| **Durée réelle**       |                                                                                             |
+| **Dépôt public**       | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel) |
+| **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md`                                                  |
+| **Dernier commit**       |                                                                                             |
 
 ---
 
@@ -32,9 +32,9 @@ Une ligne par étape, remplie pendant le travail.
 
 | Heure | Partie | Actions réalisées                                                                     | Difficulté rencontrée | Solution trouvée   |
 | ----- | ------ | --------------------------------------------------------------------------------------- | ----------------------- | ------------------- |
-| 16:02 | 1      | Squelette liste.html complété (8 trous), 4 équipements saisis, validateur W3C passé | oublie du charset       | ecriture du charset |
-| 16:22 | 2      |                                                                                         |                         |                     |
-|       | 3      |                                                                                         |                         |                     |
+| 16:43 | 1      | Squelette liste.html complété (8 trous), 4 équipements saisis, validateur W3C passé | oublie du charset       | ecriture du charset |
+| 16:59 | 2      | Ajout de squelette, completion et test de formulaire.html                              | ---                     | ---                 |
+| 17:13 | 3      |                                                                                         |                         |                     |
 |       | 4      |                                                                                         |                         |                     |
 |       | 5      |                                                                                         |                         |                     |
 |       | 6      |                                                                                         |                         |                     |
@@ -49,7 +49,7 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 2 : quelle différence entre `id` et `name` ? Laquelle servira à PHP ?**
 
-> Réponse :
+> Réponse : l'id sert a l'utilsation dans la page (correspondance label -> input , indiquation css et selection javascript) et le name est utilisé pour l'envoie a l'envoie du formulaire pour mapper le nom de valeur et la valeur 
 
 **Partie 4 : à quelle largeur la navigation se replie-t-elle ? Quelle classe commande ce seuil ?**
 
