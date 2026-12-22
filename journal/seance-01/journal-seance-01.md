@@ -1,14 +1,14 @@
 # Journal de la séance 1 : HTML, CSS et Bootstrap
 
-|                                |                                            |
-| ------------------------------ | ------------------------------------------ |
-| **Numéro ETU**          | ETU003361                                  |
-| **Nom et prénom**       | RATOVONJANAHARY Gaylor                     |
-| **Date**                 | 22/01/2026                                 |
-| **Durée réelle**       |                                            |
-| **Dépôt public**       |                                            |
-| **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md` |
-| **Dernier commit**       |                                            |
+|                                |                                                                                              |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| **Numéro ETU**          | ETU003361                                                                                    |
+| **Nom et prénom**       | RATOVONJANAHARY Gaylor                                                                       |
+| **Date**                 | 22/01/2026                                                                                   |
+| **Durée réelle**       |                                                                                              |
+| **Dépôt public**       | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel)  |
+| **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md`                                                   |
+| **Dernier commit**       |                                                                                              |
 
 ---
 
@@ -16,13 +16,13 @@
 
 Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (je pourrais l'enseigner).
 
-| Compétence                          | 1  | 2   | 3  | 4  |
-| ------------------------------------ | -- | --- | -- | -- |
-| Structure d'une page HTML            | ☐ | ☐  | ☒ | ☐ |
-| Formulaire HTML                      | ☐ | ☐  | ☒ | ☐ |
-| CSS (sélecteurs, boîte, priorité) | ☐ | ☐  | ☒ | ☐ |
-| Grille Bootstrap                     | ☐ | ☒  | ☐ | ☐ |
-| Tests responsive                     | ☐ | ☒  | ☐ | ☐ |
+| Compétence                          | 1  | 2  | 3  | 4  |
+| ------------------------------------ | -- | -- | -- | -- |
+| Structure d'une page HTML            | ☐ | ☐ | ☒ | ☐ |
+| Formulaire HTML                      | ☐ | ☐ | ☒ | ☐ |
+| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☒ | ☐ |
+| Grille Bootstrap                     | ☐ | ☒ | ☐ | ☐ |
+| Tests responsive                     | ☐ | ☒ | ☐ | ☐ |
 
 ---
 
@@ -30,20 +30,22 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 Une ligne par étape, remplie pendant le travail.
 
-| Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
-| ----- | ------ | ------------------- | ----------------------- | ----------------- |
-| 15:07 | 1      |                     |                         |                   |
-|       | 2      |                     |                         |                   |
-|       | 3      |                     |                         |                   |
-|       | 4      |                     |                         |                   |
-|       | 5      |                     |                         |                   |
-|       | 6      |                     |                         |                   |
+| Heure | Partie | Actions réalisées                                                                     | Difficulté rencontrée | Solution trouvée   |
+| ----- | ------ | --------------------------------------------------------------------------------------- | ----------------------- | ------------------- |
+| 16:02 | 1      | Squelette liste.html complété (8 trous), 4 équipements saisis, validateur W3C passé | oublie du charset       | ecriture du charset |
+| 16:22 | 2      |                                                                                         |                         |                     |
+|       | 3      |                                                                                         |                         |                     |
+|       | 4      |                                                                                         |                         |                     |
+|       | 5      |                                                                                         |                         |                     |
+|       | 6      |                                                                                         |                         |                     |
 
 ### Questions posées par le TP
 
 **Partie 1 : à quoi sert `meta viewport` ? Pourquoi séparer `thead` et `tbody` ?**
 
 > Réponse :
+> -meta viewport indique au navigateur d'utiliser la largeur réelle de l'écran , Sans la balise, les téléphones et teblettes afficheront les pages comme sur ordinateur , puis la réduit , ce qui rendra tout les textes tout petits
+> -on separe thead et tbody pour activer des fonctionnalité avancé d'affichage (les styles par defauts) , faciliter la mise en css et la manipulation javascript et aussi d'activé les fonctionnalité d'accéssibilté (ex : lecture auto pour les aveugles)
 
 **Partie 2 : quelle différence entre `id` et `name` ? Laquelle servira à PHP ?**
 
