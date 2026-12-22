@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ->execute([$saisie['equipement']]);
         $pdo->commit();
 
-        header('Location: liste.php');
+        header('Location: detail.php?id=' . $saisie['equipement']);
         exit;
     }
 }
