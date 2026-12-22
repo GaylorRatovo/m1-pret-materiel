@@ -1,3 +1,12 @@
+<?php
+require __DIR__ . '/inc/db.php';
+
+$pdo = connecter();
+$equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+
+// Couleur de la pastille selon l'état
+$couleurs = ['Disponible' => 'success', 'Prêté' => 'warning', 'En panne' => 'danger'];
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -36,22 +45,17 @@
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td>VP-001</td><td>Vidéoprojecteur</td><td><span class="badge text-bg-success">Disponible</span></td>
-          <td><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir</a></td>
-        </tr>
-        <tr>
-          <td>VP-002</td><td>Téléviseur</td><td><span class="badge text-bg-warning">Prêté</span></td>
-          <td><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir</a></td>
-        </tr>
-        <tr>
-          <td>VP-003</td><td>Casque Bluetooth</td><td><span class="badge text-bg-danger">En panne</span></td>
-          <td><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir</a></td>
-        </tr>
-        <tr>
-          <td>VP-004</td><td>Microphone</td><td><span class="badge text-bg-danger">En panne</span></td>
-          <td><a class="btn btn-sm btn-outline-primary" href="detail.php">Voir</a></td>
-        </tr>
+        <?php foreach ($equipements as $eq): ?>
+          <tr>
+            <td><?= e($eq['reference']) ?></td>
+            <td><?= e($eq['designation']) ?></td>
+            <td><span class="badge text-bg-<?= $couleurs[$eq['etat']] ?>"><?= e($eq['etat']) ?></span></td>
+            <td><a class="btn btn-sm btn-outline-primary" href="detail.php?id=<?= (int) $eq['id'] ?>">Voir</a></td>
+          </tr>
+        <?php endforeach; ?>
+        <?php if (!$equipements): ?>
+          <tr><td colspan="4">Aucun équipement</td></tr>
+        <?php endif; ?>
       </tbody>
     </table>
     </div>
