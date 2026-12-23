@@ -40,7 +40,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 22h18 | 1      | public/index.php d'observation, visite de /, /equipements, /equipements/3?q=cam et /n-importe-quoi ; chemin_courant() dans src/helpers.php ; src/config.php (RACINE, DB_FILE, NOM_APPLICATION) ; src/db.php avec une connexion unique | Trouver les fonctions des trous (j'avais pensé à substr et trim) et le mot qui garde la connexion (j'avais pensé à global) | parse_url avec PHP_URL_PATH, rtrim qui n'enlève qu'à droite, static qui garde la valeur entre deux appels ; vérifié avec connecter() === connecter() qui donne true |
 | 22h41 | 2      | src/routes.php avec les motifs (\d+), src/router.php avec preg_match, intval, 404 et 405 ; public/index.php qui inclut src/ et appelle repartir() ; actions provisoires qui affichent leur nom ; tests avec curl | Le routeur appelle erreur() qui n'existe qu'en partie 3 | Une version provisoire de erreur() dans helpers.php (code HTTP, message, exit), remplacée en partie 3 |
 | 23h09 | 3      | helpers.php complet (e, classe_etat, url, vue, rediriger, erreur) ; une action par route dans actions.php ; layout.php et un gabarit par page ; route POST /prets/{id}/retour avec un bouton dans la fiche ; init.php passe par src/config.php et src/db.php ; suppression de liste.php, detail.php, formulaire.php, index.php et inc/ | Le CSS ne s'appliquait plus sur /equipements/3 : le lien relatif css/style.css devenait /equipements/css/style.css. Je ne comprenais pas ob_start et extract | Liens du layout écrits avec url('/css/style.css'), donc depuis la racine. Pour vue() : extract crée une variable par case du tableau, ob_start garde l'affichage du gabarit au lieu de l'envoyer, ob_get_clean le rend dans $contenu |
-|       | 4      |                     |                         |                   |
+| 23h51 | 4      | Tableau des tests avec curl -i et le navigateur, base recréée avec php init.php avant les tests | Quel code renvoyer pour un prêt déjà rendu | 409 Conflict avec la page d'erreur, sans rien modifier dans la base |
 |       | 5      |                     |                         |                   |
 |       | 6      |                     |                         |                   |
 
@@ -86,15 +86,15 @@ Chaque ancienne page répétait : le require de inc/db.php, l'appel à connecter
 
 | Test                                          | Résultat observé | Conforme à l'attendu ? |
 | --------------------------------------------- | ------------------ | ----------------------- |
-| `GET /`                                     |                    |                         |
-| `GET /equipements/`                         |                    |                         |
-| `GET /equipements/3?q=x`                    |                    |                         |
-| `GET /equipements/999`                      |                    |                         |
-| `GET /equipements/abc`                      |                    |                         |
-| `POST /equipements`                         |                    |                         |
-| `GET /prets/3/retour`                       |                    |                         |
-| `POST /prets/3/retour` (prêt déjà rendu) |                    |                         |
-| `GET /index.php`                            |                    |                         |
+| `GET /` | 200, page d'accueil avec les trois cartes | Oui |
+| `GET /equipements/` | 200, la liste : rtrim enlève la barre finale | Oui |
+| `GET /equipements/3?q=x` | 200, fiche RP-003 : ?q=x est ignoré, le routeur ne regarde que le chemin | Oui |
+| `GET /equipements/999` | 404, page d'erreur « Équipement introuvable. » dans le layout (envoyée par action_detail) | Oui |
+| `GET /equipements/abc` | 404, « Page introuvable. » : le motif \d+ refuse abc, aucune route ne correspond | Oui |
+| `POST /equipements` | 405, « Méthode non autorisée pour cette adresse. » | Oui |
+| `GET /prets/3/retour` | 405 : l'adresse existe seulement en POST | Oui |
+| `POST /prets/3/retour` (prêt déjà rendu) | Premier envoi : 302 vers /equipements/2 (le prêt de Hery est rendu). Deuxième envoi : 409, « Ce prêt a déjà été rendu. » | Oui : 409 Conflict car la demande contredit l'état du prêt, rien n'est modifié |
+| `GET /index.php` | 404 : le fichier existe mais le routeur ne connaît pas le chemin /index.php | Oui : seules les routes de la table sont des pages |
 
 ---
 
