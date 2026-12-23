@@ -38,7 +38,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | ----- | ------ | ------------------- | ----------------------- | ----------------- |
 | 22h18 | 1      | public/index.php d'observation, visite de /, /equipements, /equipements/3?q=cam et /n-importe-quoi ; chemin_courant() dans src/helpers.php ; src/config.php (RACINE, DB_FILE, NOM_APPLICATION) ; src/db.php avec une connexion unique | Trouver les fonctions des trous (j'avais pensé à substr et trim) et le mot qui garde la connexion (j'avais pensé à global) | parse_url avec PHP_URL_PATH, rtrim qui n'enlève qu'à droite, static qui garde la valeur entre deux appels ; vérifié avec connecter() === connecter() qui donne true |
-|       | 2      |                     |                         |                   |
+| 22h41 | 2      | src/routes.php avec les motifs (\d+), src/router.php avec preg_match, intval, 404 et 405 ; public/index.php qui inclut src/ et appelle repartir() ; actions provisoires qui affichent leur nom ; tests avec curl | Le routeur appelle erreur() qui n'existe qu'en partie 3 | Une version provisoire de erreur() dans helpers.php (code HTTP, message, exit), remplacée en partie 3 |
 |       | 3      |                     |                         |                   |
 |       | 4      |                     |                         |                   |
 |       | 5      |                     |                         |                   |
@@ -59,6 +59,14 @@ Le serveur ne peut envoyer que les fichiers du dossier racine. Avec public/ en r
 **Partie 2 : que signifie l'opérateur `...` dans `$action(...)` ? Pourquoi distinguer 404 et 405 ? Quel est l'intérêt de convertir les paramètres en entiers à cet endroit ?**
 
 > Réponse :
+
+Les trois points décompressent le tableau : chaque case devient un argument séparé. Avec [3], action_detail(...[3]) revient à action_detail(3) ; avec un tableau vide, l'action est appelée sans argument.
+
+404 veut dire que l'adresse n'existe pas du tout. 405 veut dire que l'adresse existe mais pas avec cette méthode (POST /equipements, GET /prets/3/retour). Le code dit au client ce qui ne va pas : changer d'adresse ou changer de méthode.
+
+preg_match rend des chaînes ; intval les convertit une seule fois, dans le routeur, pour toutes les routes. Les actions reçoivent un vrai int (leur paramètre est typé int) et n'ont plus à vérifier ou convertir elles-mêmes. Le motif \d+ garantit déjà qu'il n'y a que des chiffres.
+
+Tests : / donne action_accueil (200), /equipements donne action_liste (200), /equipements/3 donne action_detail 3 (200), /equipements/abc donne 404, /prets/nouveau donne action_formulaire (200), POST /equipements donne 405.
 
 **Partie 3 : combien de fichiers PHP sont accessibles directement depuis le navigateur ? Que contenait chaque ancienne page que vous avez désormais écrit une seule fois ?**
 
