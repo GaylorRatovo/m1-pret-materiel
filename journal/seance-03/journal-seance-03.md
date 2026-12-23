@@ -39,7 +39,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | ----- | ------ | ------------------- | ----------------------- | ----------------- |
 | 22h18 | 1      | public/index.php d'observation, visite de /, /equipements, /equipements/3?q=cam et /n-importe-quoi ; chemin_courant() dans src/helpers.php ; src/config.php (RACINE, DB_FILE, NOM_APPLICATION) ; src/db.php avec une connexion unique | Trouver les fonctions des trous (j'avais pensé à substr et trim) et le mot qui garde la connexion (j'avais pensé à global) | parse_url avec PHP_URL_PATH, rtrim qui n'enlève qu'à droite, static qui garde la valeur entre deux appels ; vérifié avec connecter() === connecter() qui donne true |
 | 22h41 | 2      | src/routes.php avec les motifs (\d+), src/router.php avec preg_match, intval, 404 et 405 ; public/index.php qui inclut src/ et appelle repartir() ; actions provisoires qui affichent leur nom ; tests avec curl | Le routeur appelle erreur() qui n'existe qu'en partie 3 | Une version provisoire de erreur() dans helpers.php (code HTTP, message, exit), remplacée en partie 3 |
-|       | 3      |                     |                         |                   |
+| 23h09 | 3      | helpers.php complet (e, classe_etat, url, vue, rediriger, erreur) ; une action par route dans actions.php ; layout.php et un gabarit par page ; route POST /prets/{id}/retour avec un bouton dans la fiche ; init.php passe par src/config.php et src/db.php ; suppression de liste.php, detail.php, formulaire.php, index.php et inc/ | Le CSS ne s'appliquait plus sur /equipements/3 : le lien relatif css/style.css devenait /equipements/css/style.css. Je ne comprenais pas ob_start et extract | Liens du layout écrits avec url('/css/style.css'), donc depuis la racine. Pour vue() : extract crée une variable par case du tableau, ob_start garde l'affichage du gabarit au lieu de l'envoyer, ob_get_clean le rend dans $contenu |
 |       | 4      |                     |                         |                   |
 |       | 5      |                     |                         |                   |
 |       | 6      |                     |                         |                   |
@@ -71,6 +71,10 @@ Tests : / donne action_accueil (200), /equipements donne action_liste (200), /eq
 **Partie 3 : combien de fichiers PHP sont accessibles directement depuis le navigateur ? Que contenait chaque ancienne page que vous avez désormais écrit une seule fois ?**
 
 > Réponse :
+
+Un seul : public/index.php. Les autres fichiers PHP sont dans src/ et templates/, hors de la racine du serveur. Même /index.php tapé dans la barre d'adresse passe par le routeur et répond 404, car aucune route ne s'appelle /index.php.
+
+Chaque ancienne page répétait : le require de inc/db.php, l'appel à connecter(), le tableau des couleurs des états, les variables $titre et $page, le require de header.php et de footer.php, et les liens en dur vers les fichiers .php. Maintenant la connexion est dans src/db.php, les couleurs dans classe_etat(), la mise en page dans templates/layout.php (appelée par vue()), les liens passent par url() et le lien actif se calcule avec chemin_courant().
 
 **Partie 5 : quelle règle d'architecture déduisez-vous pour les fichiers de configuration, les mots de passe et les bases de données ?**
 
@@ -137,7 +141,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 | ---------------------- | -------------- | ---------- | ----------------- |
-|                        |                |            |                   |
+| Pas de message : la fiche /equipements/3 s'affiche sans style (le navigateur demande /equipements/css/style.css, qui répond 404) | Le lien css/style.css du layout est relatif : il se calcule à partir du dossier de l'adresse, qui n'est plus la racine | href="\<?= url('/css/style.css') ?>" et pareil pour js/theme.js | Écrire tous les liens depuis la racine (avec une barre au début) dès qu'on a des adresses à plusieurs niveaux |
 
 ---
 
