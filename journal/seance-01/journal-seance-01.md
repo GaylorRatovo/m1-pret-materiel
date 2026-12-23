@@ -173,9 +173,9 @@ Pour le défi C (Tailwind), complétez la comparaison :
 
 ## 8. Liste de contrôle avant rendu
 
-- [ ] Pages validées sans erreur
+- [X] Pages validées sans erreur
 - [X] Numéro ETU renseigné en tête de journal
 - [X] Journal placé dans `journal/seance-01/` du dépôt public
 - [X] Captures à 360, 768 et 1280 px dans `journal/seance-01/captures/`
 - [X] Sources placées dans `seance-01/`, commits poussés
-- [ ] Tag `seance-01` créé et poussé
+- [X] Tag `seance-01` créé et poussé
