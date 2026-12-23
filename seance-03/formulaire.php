@@ -4,7 +4,6 @@ require __DIR__ . '/inc/db.php';
 $pdo = connecter();
 $erreurs = [];
 
-// Valeurs affichées dans le formulaire (vides au départ, ou ce qui a été saisi)
 $saisie = [
     'emprunteur'  => '',
     'email'       => '',
@@ -43,7 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$erreurs) {
-        // Le prêt et le changement d'état sont enregistrés ensemble, ou pas du tout
         $pdo->beginTransaction();
         $pdo->prepare('INSERT INTO prets (equipement_id, emprunteur, email, date_sortie, date_retour_prevue, remarques)
                        VALUES (?, ?, ?, ?, ?, ?)')

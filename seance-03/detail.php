@@ -9,7 +9,6 @@ $equipement = $requete->fetch();
 if (!$equipement) {
     http_response_code(404);
 } else {
-    // Historique, le plus récent en premier
     $requete = $pdo->prepare('SELECT * FROM prets WHERE equipement_id = ? ORDER BY date_sortie DESC, id DESC');
     $requete->execute([$equipement['id']]);
     $prets = $requete->fetchAll();

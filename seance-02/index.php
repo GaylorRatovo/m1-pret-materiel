@@ -2,7 +2,6 @@
 require __DIR__ . '/inc/db.php';
 
 $pdo = connecter();
-// Nombre d'équipements par état, en une seule requête de regroupement
 $parEtat = $pdo->query('SELECT etat, COUNT(*) FROM equipements GROUP BY etat')->fetchAll(PDO::FETCH_KEY_PAIR);
 
 $couleurs = ['Disponible' => 'success', 'Prêté' => 'warning', 'En panne' => 'danger'];

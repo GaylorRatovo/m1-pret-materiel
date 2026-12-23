@@ -7,7 +7,6 @@ $requete = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE ? ORD
 $requete->execute(['%' . $q . '%']);
 $equipements = $requete->fetchAll();
 
-// Couleur de la pastille selon l'état
 $couleurs = ['Disponible' => 'success', 'Prêté' => 'warning', 'En panne' => 'danger'];
 
 $titre = 'Équipements';
