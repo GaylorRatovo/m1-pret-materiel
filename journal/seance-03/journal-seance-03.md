@@ -37,7 +37,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | ----- | ------ | ------------------- | ----------------------- | ----------------- |
-|       | 1      |                     |                         |                   |
+| 22h18 | 1      | public/index.php d'observation, visite de /, /equipements, /equipements/3?q=cam et /n-importe-quoi ; chemin_courant() dans src/helpers.php ; src/config.php (RACINE, DB_FILE, NOM_APPLICATION) ; src/db.php avec une connexion unique | Trouver les fonctions des trous (j'avais pensé à substr et trim) et le mot qui garde la connexion (j'avais pensé à global) | parse_url avec PHP_URL_PATH, rtrim qui n'enlève qu'à droite, static qui garde la valeur entre deux appels ; vérifié avec connecter() === connecter() qui donne true |
 |       | 2      |                     |                         |                   |
 |       | 3      |                     |                         |                   |
 |       | 4      |                     |                         |                   |
@@ -49,6 +49,12 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 **Partie 1 : quelle différence de comportement entre `/equipements` et `/equipements/` avant et après `rtrim` ? Pourquoi `public/` est-il passé en racine du serveur plutôt que `seance-03/` ?**
 
 > Réponse :
+
+Observation : toutes les adresses arrivent dans index.php, même /n-importe-quoi. La méthode reste GET, mais l'URI, le chemin et la requête changent. Pour /equipements/3?q=cam, le chemin est /equipements/3 et la requête q=cam.
+
+Avant rtrim, /equipements et /equipements/ sont deux chemins différents : le motif #^/equipements$# ne reconnaît que le premier et le second tomberait en 404. Après rtrim, les deux donnent /equipements et affichent la même page. Le cas / est gardé à part, sinon rtrim le viderait.
+
+Le serveur ne peut envoyer que les fichiers du dossier racine. Avec public/ en racine, src/, templates/ et data/ (la base) ne sont plus téléchargeables ; en séance 2, avec le dossier du projet en racine, data/pret.sqlite se téléchargeait.
 
 **Partie 2 : que signifie l'opérateur `...` dans `$action(...)` ? Pourquoi distinguer 404 et 405 ? Quel est l'intérêt de convertir les paramètres en entiers à cet endroit ?**
 
