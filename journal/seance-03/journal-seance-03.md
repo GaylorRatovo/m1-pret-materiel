@@ -41,7 +41,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 22h41 | 2      | src/routes.php avec les motifs (\d+), src/router.php avec preg_match, intval, 404 et 405 ; public/index.php qui inclut src/ et appelle repartir() ; actions provisoires qui affichent leur nom ; tests avec curl | Le routeur appelle erreur() qui n'existe qu'en partie 3 | Une version provisoire de erreur() dans helpers.php (code HTTP, message, exit), remplacée en partie 3 |
 | 23h09 | 3      | helpers.php complet (e, classe_etat, url, vue, rediriger, erreur) ; une action par route dans actions.php ; layout.php et un gabarit par page ; route POST /prets/{id}/retour avec un bouton dans la fiche ; init.php passe par src/config.php et src/db.php ; suppression de liste.php, detail.php, formulaire.php, index.php et inc/ | Le CSS ne s'appliquait plus sur /equipements/3 : le lien relatif css/style.css devenait /equipements/css/style.css. Je ne comprenais pas ob_start et extract | Liens du layout écrits avec url('/css/style.css'), donc depuis la racine. Pour vue() : extract crée une variable par case du tableau, ob_start garde l'affichage du gabarit au lieu de l'envoyer, ob_get_clean le rend dans $contenu |
 | 23h51 | 4      | Tableau des tests avec curl -i et le navigateur, base recréée avec php init.php avant les tests | Quel code renvoyer pour un prêt déjà rendu | 409 Conflict avec la page d'erreur, sans rien modifier dans la base |
-|       | 5      |                     |                         |                   |
+| 00h07 | 5      | Base déplacée dans public/, DB_FILE adapté, téléchargement de /pret.sqlite, essais sur /src/db.php, /templates/layout.php et /data/pret.sqlite, puis base remise dans data/ | Aucune | |
 |       | 6      |                     |                         |                   |
 
 ### Questions posées par le TP
@@ -80,6 +80,8 @@ Chaque ancienne page répétait : le require de inc/db.php, l'appel à connecter
 
 > Réponse :
 
+Ils ne doivent jamais être dans le dossier exposé par le serveur. Tout ce qui est dans public/ peut être téléchargé tel quel, sans passer par le PHP ; tout ce qui est en dehors n'est lisible que par le code, à travers index.php. Ici : public/ pour index.php, css/ et js/ ; src/, templates/ et data/ à côté.
+
 ---
 
 ## 3. Tests du routeur (partie 4)
@@ -100,10 +102,10 @@ Chaque ancienne page répétait : le require de inc/db.php, l'appel à connecter
 
 ## 4. Expérience de la partie 5 : exposer la base
 
-- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** :
-- **Codes obtenus pour `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` avec la base remise dans `data/`** :
-- **Explication du risque** :
-- **Règle d'architecture retenue** :
+- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** : http://localhost:8000/pret.sqlite répond 200 et le navigateur télécharge le fichier entier (20 480 octets, il commence par « SQLite format 3 »). L'application continue de marcher normalement.
+- **Codes obtenus pour `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` avec la base remise dans `data/`** : 404 pour les trois, avec la page d'erreur de l'application. Ces fichiers ne sont pas dans public/, donc le serveur ne les trouve pas et passe la main au routeur, qui ne connaît pas ces chemins. /pret.sqlite répond aussi 404 une fois la base remise dans data/.
+- **Explication du risque** : n'importe qui qui devine le nom du fichier récupère toute la base : noms et e-mails des emprunteurs, historique des prêts. Il pourrait l'ouvrir avec n'importe quel outil SQLite. Le serveur envoie tout fichier présent dans la racine, sans passer par le PHP ni par aucun contrôle.
+- **Règle d'architecture retenue** : dans le dossier public, seulement ce qui doit être téléchargé par le navigateur (index.php, CSS, JS, images). La configuration, les mots de passe, le code source et les bases de données restent en dehors de la racine du serveur.
 
 ---
 
