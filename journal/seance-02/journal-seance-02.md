@@ -224,9 +224,9 @@ Le code est répété dans plusieurs pages, et les liens sont écrits en dur.
 
 ## 10. Liste de contrôle avant rendu
 
-- [X] php init.php recrée la base sans erreur
+- [X] `php init.php` recrée la base sans erreur
 - [X] Numéro ETU renseigné en tête de journal
 - [X] Journal placé dans `journal/seance-02/` du dépôt public
-- [X] Captures dans journal/seance-02/captures/
-- [X] Sources placées dans seance-02/, fichier .sqlite non versionné, commits poussés
+- [X] Captures dans `journal/seance-02/captures/`
+- [X] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés
 - [X] Tag `seance-02` créé et poussé
