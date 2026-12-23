@@ -5,7 +5,7 @@
 | **Numéro ETU**                | ETU003361                                  |
 | **Nom et prénom**             | RATOVONJANAHARY Gaylor                     |
 | **Date**                       | 23/12/2026                                 |
-| **Durée réelle**             |                                            |
+| **Durée réelle**             | environ 2 h 40 (de 22h18 à 00h57)          |
 | **Dépôt public**             | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel) |
 | **Chemin de ce journal**       | `journal/seance-03/journal-seance-03.md` |
 | **Dernier commit**             |                                            |
@@ -42,7 +42,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 23h09 | 3      | helpers.php complet (e, classe_etat, url, vue, rediriger, erreur) ; une action par route dans actions.php ; layout.php et un gabarit par page ; route POST /prets/{id}/retour avec un bouton dans la fiche ; init.php passe par src/config.php et src/db.php ; suppression de liste.php, detail.php, formulaire.php, index.php et inc/ | Le CSS ne s'appliquait plus sur /equipements/3 : le lien relatif css/style.css devenait /equipements/css/style.css. Je ne comprenais pas ob_start et extract | Liens du layout écrits avec url('/css/style.css'), donc depuis la racine. Pour vue() : extract crée une variable par case du tableau, ob_start garde l'affichage du gabarit au lieu de l'envoyer, ob_get_clean le rend dans $contenu |
 | 23h51 | 4      | Tableau des tests avec curl -i et le navigateur, base recréée avec php init.php avant les tests | Quel code renvoyer pour un prêt déjà rendu | 409 Conflict avec la page d'erreur, sans rien modifier dans la base |
 | 00h07 | 5      | Base déplacée dans public/, DB_FILE adapté, téléchargement de /pret.sqlite, essais sur /src/db.php, /templates/layout.php et /data/pret.sqlite, puis base remise dans data/ | Aucune | |
-|       | 6      |                     |                         |                   |
+| 00h24 | 6      | Défi A : routes écrites /equipements/{id} dans routes.php, fonction motif() dans router.php qui construit l'expression régulière, paramètres passés par leur nom ; tests de la partie 4 refaits ; captures | Comment passer les paramètres par leur nom à l'action | Groupes nommés (?P\<id>\d+) dans le motif, puis on garde seulement les clés texte de $trouve : ...['id' => 3] appelle action_detail(id: 3) |
 
 ### Questions posées par le TP
 
@@ -115,23 +115,33 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : partie 1, niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : 10 min. J'avais mis substr pour le premier trou et trim pour le second ; /equipements/3?q=cam ne donnait pas le bon chemin.
+- **Prompt envoyé** : « Dans chemin_courant(), quelle fonction enlève ?q=cam de l'URI, et pourquoi trim ne marche pas pour la barre finale ? »
+- **Réponse retenue (résumé)** : parse_url avec PHP_URL_PATH rend seulement le chemin ; rtrim enlève seulement à droite, alors que trim enlève aussi la barre du début et casse toutes les routes. Le cas / est traité à part sinon rtrim le vide.
+- **Réponse rejetée ou modifiée, avec la raison** : rien de rejeté.
+- **Vérification effectuée (documentation, test, relecture du code)** : visite de /equipements/ et /equipements/3?q=cam : les deux donnent le bon chemin.
+- **Apprentissage (une phrase, avec vos mots)** : pour découper une adresse on utilise parse_url, pas des fonctions de texte qui coupent à une position.
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : partie 1, niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : 5 min. J'avais pensé à global $pdo pour garder la connexion.
+- **Prompt envoyé** : « Comment faire pour que connecter() n'ouvre la base qu'une fois même si on l'appelle plusieurs fois ? global ou autre chose ? »
+- **Réponse retenue (résumé)** : static $pdo = null dans la fonction : la variable garde sa valeur d'un appel à l'autre pendant la requête, on ne crée le PDO que si elle est encore null.
+- **Réponse rejetée ou modifiée, avec la raison** : global rejeté, car n'importe quel fichier pourrait écraser la variable $pdo.
+- **Vérification effectuée (documentation, test, relecture du code)** : test avec connecter() === connecter(), qui donne true.
+- **Apprentissage (une phrase, avec vos mots)** : une variable static dans une fonction ne repart pas à zéro à chaque appel.
+
+### Échange n° 3
+
+- **Partie / niveau** : partie 3, niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : 10 min. Je ne savais pas ce que faisaient ob_start et extract, ni dans quel ordre les mettre dans vue().
+- **Prompt envoyé** : « C'est quoi ob_start et ob_get_clean, et à quoi sert extract dans la fonction vue() ? C'est quoi un gabarit ? »
+- **Réponse retenue (résumé)** : un gabarit est un fichier HTML qui affiche seulement ce que l'action lui donne. extract crée une variable par case du tableau de données. ob_start garde tout l'affichage dans un tampon au lieu de l'envoyer, ob_get_clean rend ce tampon dans $contenu ; le layout affiche ensuite l'en-tête, $contenu et le pied de page.
+- **Réponse rejetée ou modifiée, avec la raison** : rien de rejeté.
+- **Vérification effectuée (documentation, test, relecture du code)** : en enlevant ob_start et ob_get_clean, le HTML de la liste sort avant l'en-tête ; avec eux la page est dans le bon ordre.
+- **Apprentissage (une phrase, avec vos mots)** : le tampon permet de fabriquer le milieu de la page d'abord et de l'afficher ensuite dans la mise en page.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -149,10 +159,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-03/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : A, routes à paramètres nommés
+- **Démarche suivie** : dans routes.php, les routes sont maintenant écrites comme des adresses lisibles (/equipements/{id}, /prets/{id}/retour) au lieu d'expressions régulières. Dans router.php, une fonction motif() remplace chaque {nom} par un groupe nommé (?P\<nom>\d+) et ajoute #^ au début et $# à la fin : /prets/{id}/retour devient #^/prets/(?P\<id>\d+)/retour$#. Après preg_match, $trouve contient les captures deux fois (par numéro et par nom) ; array_filter avec is_string garde seulement les clés texte, intval convertit, et les trois points passent le tableau ['id' => 3] comme argument nommé, donc action_detail(id: 3). Le nom écrit entre accolades doit être le même que celui du paramètre de l'action. J'ai choisi ce défi parce qu'il simplifie la table des routes, qui devient lisible sans connaître les expressions régulières.
+- **Résultat** (captures dans `journal/seance-03/captures/`) : toutes les lignes du tableau de la partie 4 donnent le même code qu'avant le défi. Captures : accueil.png, liste.png, detail-pret-en-cours.png (bouton Marquer comme rendu), erreur-404.png (page d'erreur dans la mise en page).
+- **Limites constatées** : les paramètres ne peuvent être que des nombres (\d+ pour tous). Si le nom entre accolades ne correspond pas au paramètre de l'action, PHP s'arrête avec « Unknown named parameter $numero » (testé). Le motif est reconstruit à chaque requête pour chaque route, ce qui ne pose pas de problème avec six routes.
 
 ---
 
@@ -198,10 +208,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `php init.php` recrée la base et `php -S localhost:8000 -t public` démarre l'application
-- [ ] Aucun fichier PHP hors de `public/index.php` n'est accessible directement
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-03/` du dépôt public
-- [ ] Captures dans `journal/seance-03/captures/`
-- [ ] Sources placées dans `seance-03/`, commits poussés
+- [x] `php init.php` recrée la base et `php -S localhost:8000 -t public` démarre l'application
+- [x] Aucun fichier PHP hors de `public/index.php` n'est accessible directement
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-03/` du dépôt public
+- [x] Captures dans `journal/seance-03/captures/`
+- [x] Sources placées dans `seance-03/`, commits poussés
 - [ ] Tag `seance-03` créé et poussé
