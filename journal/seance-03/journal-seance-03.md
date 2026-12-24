@@ -1,15 +1,15 @@
 # Journal de la séance 3 : point d'entrée unique et routage
 
-|                                      |                                            |
-| ------------------------------------ | ------------------------------------------ |
-| **Numéro ETU**                | ETU003361                                  |
-| **Nom et prénom**             | RATOVONJANAHARY Gaylor                     |
-| **Date**                       | 23/12/2026                                 |
-| **Durée réelle**             | environ 2 h 40 (de 22h18 à 00h57)          |
+|                                      |                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| **Numéro ETU**                | ETU003361                                                                                   |
+| **Nom et prénom**             | RATOVONJANAHARY Gaylor                                                                      |
+| **Date**                       | 23/12/2026                                                                                  |
+| **Durée réelle**             | environ 2 h 40 (de 22h18 à 00h57)                                                          |
 | **Dépôt public**             | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel) |
-| **Chemin de ce journal**       | `journal/seance-03/journal-seance-03.md` |
-| **Dernier commit**             |                                            |
-| **Système et version de PHP** | Windows 11 Pro, PHP 8.4.29                 |
+| **Chemin de ce journal**       | `journal/seance-03/journal-seance-03.md`                                                  |
+| **Dernier commit**             | a140ea5 (Merge branch 'feature/defi-routes-nommees') |
+| **Système et version de PHP** | Windows 11 Pro, PHP 8.4.29                                                                  |
 
 ---
 
@@ -35,14 +35,14 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 ## 2. Journal des étapes
 
-| Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
-| ----- | ------ | ------------------- | ----------------------- | ----------------- |
-| 22h18 | 1      | public/index.php d'observation, visite de /, /equipements, /equipements/3?q=cam et /n-importe-quoi ; chemin_courant() dans src/helpers.php ; src/config.php (RACINE, DB_FILE, NOM_APPLICATION) ; src/db.php avec une connexion unique | Trouver les fonctions des trous (j'avais pensé à substr et trim) et le mot qui garde la connexion (j'avais pensé à global) | parse_url avec PHP_URL_PATH, rtrim qui n'enlève qu'à droite, static qui garde la valeur entre deux appels ; vérifié avec connecter() === connecter() qui donne true |
-| 22h41 | 2      | src/routes.php avec les motifs (\d+), src/router.php avec preg_match, intval, 404 et 405 ; public/index.php qui inclut src/ et appelle repartir() ; actions provisoires qui affichent leur nom ; tests avec curl | Le routeur appelle erreur() qui n'existe qu'en partie 3 | Une version provisoire de erreur() dans helpers.php (code HTTP, message, exit), remplacée en partie 3 |
+| Heure | Partie | Actions réalisées                                                                                                                                                                                                                                                                                                                    | Difficulté rencontrée                                                                                                                                      | Solution trouvée                                                                                                                                                                                                                      |
+| ----- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 22h18 | 1      | public/index.php d'observation, visite de /, /equipements, /equipements/3?q=cam et /n-importe-quoi ; chemin_courant() dans src/helpers.php ; src/config.php (RACINE, DB_FILE, NOM_APPLICATION) ; src/db.php avec une connexion unique                                                                                                  | Trouver les fonctions des trous (j'avais pensé à substr et trim) et le mot qui garde la connexion (j'avais pensé à global)                               | parse_url avec PHP_URL_PATH, rtrim qui n'enlève qu'à droite, static qui garde la valeur entre deux appels ; vérifié avec connecter() === connecter() qui donne true                                                                |
+| 22h41 | 2      | src/routes.php avec les motifs (\d+), src/router.php avec preg_match, intval, 404 et 405 ; public/index.php qui inclut src/ et appelle repartir() ; actions provisoires qui affichent leur nom ; tests avec curl                                                                                                                       | Le routeur appelle erreur() qui n'existe qu'en partie 3                                                                                                      | Une version provisoire de erreur() dans helpers.php (code HTTP, message, exit), remplacée en partie 3                                                                                                                                 |
 | 23h09 | 3      | helpers.php complet (e, classe_etat, url, vue, rediriger, erreur) ; une action par route dans actions.php ; layout.php et un gabarit par page ; route POST /prets/{id}/retour avec un bouton dans la fiche ; init.php passe par src/config.php et src/db.php ; suppression de liste.php, detail.php, formulaire.php, index.php et inc/ | Le CSS ne s'appliquait plus sur /equipements/3 : le lien relatif css/style.css devenait /equipements/css/style.css. Je ne comprenais pas ob_start et extract | Liens du layout écrits avec url('/css/style.css'), donc depuis la racine. Pour vue() : extract crée une variable par case du tableau, ob_start garde l'affichage du gabarit au lieu de l'envoyer, ob_get_clean le rend dans $contenu |
-| 23h51 | 4      | Tableau des tests avec curl -i et le navigateur, base recréée avec php init.php avant les tests | Quel code renvoyer pour un prêt déjà rendu | 409 Conflict avec la page d'erreur, sans rien modifier dans la base |
-| 00h07 | 5      | Base déplacée dans public/, DB_FILE adapté, téléchargement de /pret.sqlite, essais sur /src/db.php, /templates/layout.php et /data/pret.sqlite, puis base remise dans data/ | Aucune | |
-| 00h24 | 6      | Défi A : routes écrites /equipements/{id} dans routes.php, fonction motif() dans router.php qui construit l'expression régulière, paramètres passés par leur nom ; tests de la partie 4 refaits ; captures | Comment passer les paramètres par leur nom à l'action | Groupes nommés (?P\<id>\d+) dans le motif, puis on garde seulement les clés texte de $trouve : ...['id' => 3] appelle action_detail(id: 3) |
+| 23h51 | 4      | Tableau des tests avec curl -i et le navigateur, base recréée avec php init.php avant les tests                                                                                                                                                                                                                                      | Quel code renvoyer pour un prêt déjà rendu                                                                                                                | 409 Conflict avec la page d'erreur, sans rien modifier dans la base                                                                                                                                                                    |
+| 00h07 | 5      | Base déplacée dans public/, DB_FILE adapté, téléchargement de /pret.sqlite, essais sur /src/db.php, /templates/layout.php et /data/pret.sqlite, puis base remise dans data/                                                                                                                                                       | Aucune                                                                                                                                                       |                                                                                                                                                                                                                                        |
+| 00h24 | 6      | Défi A : routes écrites /equipements/{id} dans routes.php, fonction motif() dans router.php qui construit l'expression régulière, paramètres passés par leur nom ; tests de la partie 4 refaits ; captures                                                                                                                       | Comment passer les paramètres par leur nom à l'action                                                                                                      | Groupes nommés (?P\<id>\d+) dans le motif, puis on garde seulement les clés texte de $trouve : ...['id' => 3] appelle action_detail(id: 3)                                                                                           |
 
 ### Questions posées par le TP
 
@@ -86,17 +86,17 @@ Ils ne doivent jamais être dans le dossier exposé par le serveur. Tout ce qui 
 
 ## 3. Tests du routeur (partie 4)
 
-| Test                                          | Résultat observé | Conforme à l'attendu ? |
-| --------------------------------------------- | ------------------ | ----------------------- |
-| `GET /` | 200, page d'accueil avec les trois cartes | Oui |
-| `GET /equipements/` | 200, la liste : rtrim enlève la barre finale | Oui |
-| `GET /equipements/3?q=x` | 200, fiche RP-003 : ?q=x est ignoré, le routeur ne regarde que le chemin | Oui |
-| `GET /equipements/999` | 404, page d'erreur « Équipement introuvable. » dans le layout (envoyée par action_detail) | Oui |
-| `GET /equipements/abc` | 404, « Page introuvable. » : le motif \d+ refuse abc, aucune route ne correspond | Oui |
-| `POST /equipements` | 405, « Méthode non autorisée pour cette adresse. » | Oui |
-| `GET /prets/3/retour` | 405 : l'adresse existe seulement en POST | Oui |
+| Test                                          | Résultat observé                                                                                                                | Conforme à l'attendu ?                                                           |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `GET /`                                     | 200, page d'accueil avec les trois cartes                                                                                         | Oui                                                                               |
+| `GET /equipements/`                         | 200, la liste : rtrim enlève la barre finale                                                                                     | Oui                                                                               |
+| `GET /equipements/3?q=x`                    | 200, fiche RP-003 : ?q=x est ignoré, le routeur ne regarde que le chemin                                                         | Oui                                                                               |
+| `GET /equipements/999`                      | 404, page d'erreur « Équipement introuvable. » dans le layout (envoyée par action_detail)                                     | Oui                                                                               |
+| `GET /equipements/abc`                      | 404, « Page introuvable. » : le motif \d+ refuse abc, aucune route ne correspond                                                | Oui                                                                               |
+| `POST /equipements`                         | 405, « Méthode non autorisée pour cette adresse. »                                                                            | Oui                                                                               |
+| `GET /prets/3/retour`                       | 405 : l'adresse existe seulement en POST                                                                                          | Oui                                                                               |
 | `POST /prets/3/retour` (prêt déjà rendu) | Premier envoi : 302 vers /equipements/2 (le prêt de Hery est rendu). Deuxième envoi : 409, « Ce prêt a déjà été rendu. » | Oui : 409 Conflict car la demande contredit l'état du prêt, rien n'est modifié |
-| `GET /index.php` | 404 : le fichier existe mais le routeur ne connaît pas le chemin /index.php | Oui : seules les routes de la table sont des pages |
+| `GET /index.php`                            | 404 : le fichier existe mais le routeur ne connaît pas le chemin /index.php                                                      | Oui : seules les routes de la table sont des pages                                |
 
 ---
 
@@ -151,8 +151,8 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
-| Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
-| ---------------------- | -------------- | ---------- | ----------------- |
+| Message d'erreur exact                                                                                                            | Cause trouvée                                                                                                          | Correction                                                      | Comment l'éviter                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Pas de message : la fiche /equipements/3 s'affiche sans style (le navigateur demande /equipements/css/style.css, qui répond 404) | Le lien css/style.css du layout est relatif : il se calcule à partir du dossier de l'adresse, qui n'est plus la racine | href="\<?= url('/css/style.css') ?>" et pareil pour js/theme.js | Écrire tous les liens depuis la racine (avec une barre au début) dès qu'on a des adresses à plusieurs niveaux |
 
 ---
@@ -170,48 +170,61 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Définissez le point d'entrée unique et indiquez le problème de la séance 2 qu'il résout**
 
+Toutes les requêtes passent par un seul fichier, public/index.php, qui charge la configuration et choisit l'action à exécuter. Cela résout le problème des pages séparées de la séance 2 qui répétaient chacune les require, la connexion et l'en-tête.
+
 **2. Pourquoi `public/` est-il le seul dossier exposé par le serveur ?**
+
+Avec -t public, le serveur ne peut donner que ce qui est dans public/ (index.php, css, js). La base, la configuration, le code de src/ et les gabarits restent sans adresse ; en partie 5, la base placée dans public/ était téléchargeable.
 
 **3. Que contient `$_SERVER['REQUEST_URI']` et comment isole-t-on le chemin ?**
 
+Le chemin suivi de la chaîne de requête, par exemple /equipements/3?q=cam. parse_url avec PHP_URL_PATH garde /equipements/3, puis rtrim enlève la barre finale.
+
 **4. Quelle différence entre une erreur 404 et une erreur 405 ?**
+
+404 : aucune route ne correspond à l'adresse. 405 : l'adresse existe mais pas avec cette méthode, par exemple POST /equipements ou GET /prets/3/retour.
 
 **5. Quel est le rôle de `ob_start()` et `ob_get_clean()` dans la fonction `vue()` ?**
 
+ob_start met l'affichage en attente, le gabarit écrit son HTML dans ce tampon, ob_get_clean le récupère dans $contenu et vide le tampon. Le layout affiche ensuite l'en-tête, $contenu et le pied dans le bon ordre.
+
 **6. Deux défauts de l'organisation actuelle (fonctions globales, SQL dans les actions...)**
+
+1. Tout est en fonctions globales : un nom en double dans deux fichiers casse tout et rien ne regroupe les fonctions d'un même sujet.
+2. Le SQL est écrit dans les actions : action_detail et action_retour relisent chacune l'équipement, et on ne peut pas tester une requête sans passer par HTTP.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : le routage, une adresse et une méthode donnent une action, sinon 404 ou 405.
+- **Une notion encore floue** : la mise en tampon avec ob_start et ob_get_clean, et extract dans vue().
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : src/helpers.php, dans vue(), extract($donnees);
+- **Part du travail assistée par l'IA** (estimation en %) : 40 %
 - **Trois limites de mon code actuel (pour la séance 4)** :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 4** :
+  1. Toutes les fonctions sont globales, sans regroupement.
+  2. Le routeur n'accepte que des paramètres numériques (\d+).
+  3. Les formulaires POST n'ont aucune protection CSRF.
+- **Question à poser en début de séance 4** : quand faut-il passer des fonctions globales à des classes, et qu'est-ce que cela change pour le routeur ?
 
 ### Niveau perçu après la séance
 
 | Compétence                                             | 1  | 2  | 3  | 4  |
 | ------------------------------------------------------- | -- | -- | -- | -- |
-| Lire une requête HTTP (méthode, chemin)               | ☐ | ☐ | ☐ | ☐ |
-| Écrire une expression régulière simple               | ☐ | ☐ | ☐ | ☐ |
-| Organiser du code en plusieurs fichiers                 | ☐ | ☐ | ☐ | ☐ |
-| Utiliser les fonctions de mise en tampon (`ob_start`) | ☐ | ☐ | ☐ | ☐ |
-| Notions de sécurité d'un serveur web                  | ☐ | ☐ | ☐ | ☐ |
+| Lire une requête HTTP (méthode, chemin)               | ☐ | ☐ | ☐ | x  |
+| Écrire une expression régulière simple               | ☐ | ☐ | x  | ☐ |
+| Organiser du code en plusieurs fichiers                 | ☐ | ☐ | x  | ☐ |
+| Utiliser les fonctions de mise en tampon (`ob_start`) | ☐ | ☐ | x  | ☐ |
+| Notions de sécurité d'un serveur web                  | ☐ | ☐ | x  | ☐ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [x] `php init.php` recrée la base et `php -S localhost:8000 -t public` démarre l'application
-- [x] Aucun fichier PHP hors de `public/index.php` n'est accessible directement
-- [x] Numéro ETU renseigné en tête de journal
-- [x] Journal placé dans `journal/seance-03/` du dépôt public
-- [x] Captures dans `journal/seance-03/captures/`
-- [x] Sources placées dans `seance-03/`, commits poussés
+- [X] `php init.php` recrée la base et `php -S localhost:8000 -t public` démarre l'application
+- [X] Aucun fichier PHP hors de `public/index.php` n'est accessible directement
+- [X] Numéro ETU renseigné en tête de journal
+- [X] Journal placé dans `journal/seance-03/` du dépôt public
+- [X] Captures dans `journal/seance-03/captures/`
+- [X] Sources placées dans `seance-03/`, commits poussés
 - [ ] Tag `seance-03` créé et poussé
