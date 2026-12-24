@@ -8,7 +8,7 @@
 | **Durée réelle**             | environ 2 h 40 (de 22h18 à 00h57)                                                          |
 | **Dépôt public**             | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel) |
 | **Chemin de ce journal**       | `journal/seance-03/journal-seance-03.md`                                                  |
-| **Dernier commit**             | a140ea5 (Merge branch 'feature/defi-routes-nommees') |
+| **Dernier commit**             | a140ea5 (Merge branch 'feature/defi-routes-nommees')                                        |
 | **Système et version de PHP** | Windows 11 Pro, PHP 8.4.29                                                                  |
 
 ---
@@ -227,4 +227,4 @@ ob_start met l'affichage en attente, le gabarit écrit son HTML dans ce tampon, 
 - [X] Journal placé dans `journal/seance-03/` du dépôt public
 - [X] Captures dans `journal/seance-03/captures/`
 - [X] Sources placées dans `seance-03/`, commits poussés
-- [ ] Tag `seance-03` créé et poussé
+- [X] Tag `seance-03` créé et poussé
