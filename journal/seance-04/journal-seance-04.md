@@ -39,7 +39,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 |---|---|---|---|---|
 | 20h51 | 1 | app/Core/Database.php avec la méthode statique connexion() ; modèle app/Models/Equipement.php avec trouver, tous, disponibles, estDisponible et decompte ; essai de chaque méthode en ligne de commande | php ne démarrait plus du tout : Windows bloquait php8.dll (Smart App Control), aucune trace dans l'historique de protection | Cause trouvée dans le journal Code Integrity ; PHP 8.4.29 lancé dans un conteneur Docker (image php:8.4-cli) avec le dossier du projet monté |
 | 21h16 | 2 | app/autoload.php avec spl_autoload_register (préfixe App\, barres inverses remplacées par /) ; config.php et routes.php déplacés dans config/ ; app/helpers.php sans les fonctions d'affichage ; nouveau public/index.php ; init.php passe par Database ; essai.php lancé puis supprimé | Le site ne répond plus après le nouveau index.php : les classes Request et Router n'existent pas encore | Normal à ce stade, elles sont écrites en partie 3 ; l'essai se fait en ligne de commande avec php essai.php qui affiche les 4 équipements triés par référence |
-| | 3 | | | |
+| 21h36 | 3 | Request (methode, chemin, get, post nettoyés par trim), Controller de base (vue, rediriger, erreur), Router en classe qui crée le contrôleur avec la requête ; AccueilController, EquipementController, PretController ; modèle Pret (trouver, deEquipement, valider, enregistrer, rendre) ; routes au format [méthode, motif, [Classe::class, 'méthode']] ; gabarits déplacés dans app/Views sans changement ; src/ et templates/ supprimés | Le Router doit afficher une 404 ou une 405 alors qu'aucun contrôleur n'a été trouvé ; un champ envoyé sous forme de tableau (equipement[]=1) ferait planter trim | Le Router crée un Controller de base et appelle sa méthode erreur(), d'où erreur() publique ; Request::nettoyer renvoie une chaîne vide si la valeur n'est pas une chaîne |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -56,7 +56,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 3 : pourquoi la méthode `erreur()` du contrôleur de base est-elle publique ? Que gagne-t-on à regrouper la validation dans le modèle ?**
 
-> Réponse :
+> Réponse : erreur() est appelée depuis l'extérieur de la classe, par le Router, quand aucune route ne correspond (404) ou que la méthode ne va pas (405) : une méthode protected ne pourrait être appelée que depuis un contrôleur. Avec la validation dans Pret::valider(), la règle est écrite une seule fois, au même endroit que l'enregistrement ; elle peut être testée sans navigateur, et toute autre entrée (un autre formulaire, une API) appliquera les mêmes règles sans copier de code.
 
 **Partie 4 : quelles parties de l'application restent impossibles à tester ainsi, et pourquoi ?**
 
