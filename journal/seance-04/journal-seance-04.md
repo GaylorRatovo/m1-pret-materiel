@@ -37,7 +37,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 20h51 | 1 | app/Core/Database.php avec la méthode statique connexion() ; modèle app/Models/Equipement.php avec trouver, tous, disponibles, estDisponible et decompte ; essai de chaque méthode en ligne de commande | php ne démarrait plus du tout : Windows bloquait php8.dll (Smart App Control), aucune trace dans l'historique de protection | Cause trouvée dans le journal Code Integrity ; PHP 8.4.29 lancé dans un conteneur Docker (image php:8.4-cli) avec le dossier du projet monté |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -48,7 +48,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 1 : que signifie `static` devant une méthode ? Pourquoi la connexion est-elle conservée dans une propriété statique ? Quelle différence entre `self::` et `$this->` ?**
 
-> Réponse :
+> Réponse : une méthode static appartient à la classe et non à un objet : on l'appelle avec Equipement::trouver(3) sans faire new. La connexion est dans une propriété statique parce qu'elle doit être partagée par tout le programme pendant la requête : le premier appel à Database::connexion() ouvre la base, les suivants rendent le même objet PDO (vérifié : connexion() === connexion() donne true). self:: désigne la classe elle-même et sert pour ce qui est statique ; $this-> désigne l'objet en cours et n'existe que dans une méthode d'instance.
 
 **Partie 2 : quand PHP appelle-t-il la fonction du chargeur ? Que se passe-t-il si le nom du fichier ne correspond pas au nom de la classe ?**
 
@@ -94,13 +94,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : partie 1, niveau 1 (message d'erreur)
+- **Essai seul avant le prompt (durée, résultat)** : 10 minutes, j'ai cherché php.exe dans l'historique de protection de Sécurité Windows, il n'y apparaissait pas
+- **Prompt envoyé** : php ne démarre plus et ne montre aucun message, pourquoi et comment le relancer ?
+- **Réponse retenue (résumé)** : le code de sortie 0xC0E90002 vient de l'intégrité du code ; le journal Microsoft-Windows-CodeIntegrity/Operational montre que Smart App Control bloque php8.dll car il n'est pas signé. Trois solutions : PHP dans WSL, désactiver Smart App Control, ou PHP dans Docker
+- **Réponse rejetée ou modifiée, avec la raison** : désactiver Smart App Control rejeté, car on ne peut plus le réactiver sans réinstaller Windows ; j'ai choisi Docker
+- **Vérification effectuée (documentation, test, relecture du code)** : lecture de l'événement 3033 dans le journal Code Integrity, puis php -v dans le conteneur qui affiche PHP 8.4.29 avec pdo_sqlite
+- **Apprentissage (une phrase, avec vos mots)** : quand un programme s'arrête sans message, le code de sortie et les journaux de Windows disent souvent qui l'a bloqué.
 
 ### Échange n° 2
 
@@ -122,7 +122,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| Code Integrity determined that a process (...\php.exe) attempted to load ...\php8.dll that did not meet the Enterprise signing level requirements (php -v ne renvoie rien, code de sortie 0xC0E90002) | Smart App Control est activé sur Windows et refuse php8.dll, qui n'est pas signé | PHP lancé dans Docker : docker run --rm -v dossier:/app -w /app php:8.4-cli php ... | Vérifier php -v en début de séance ; garder une solution de secours (Docker ou WSL) |
 
 ---
 
