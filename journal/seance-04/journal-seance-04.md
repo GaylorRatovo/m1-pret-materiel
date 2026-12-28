@@ -40,7 +40,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | 20h51 | 1 | app/Core/Database.php avec la méthode statique connexion() ; modèle app/Models/Equipement.php avec trouver, tous, disponibles, estDisponible et decompte ; essai de chaque méthode en ligne de commande | php ne démarrait plus du tout : Windows bloquait php8.dll (Smart App Control), aucune trace dans l'historique de protection | Cause trouvée dans le journal Code Integrity ; PHP 8.4.29 lancé dans un conteneur Docker (image php:8.4-cli) avec le dossier du projet monté |
 | 21h16 | 2 | app/autoload.php avec spl_autoload_register (préfixe App\, barres inverses remplacées par /) ; config.php et routes.php déplacés dans config/ ; app/helpers.php sans les fonctions d'affichage ; nouveau public/index.php ; init.php passe par Database ; essai.php lancé puis supprimé | Le site ne répond plus après le nouveau index.php : les classes Request et Router n'existent pas encore | Normal à ce stade, elles sont écrites en partie 3 ; l'essai se fait en ligne de commande avec php essai.php qui affiche les 4 équipements triés par référence |
 | 21h36 | 3 | Request (methode, chemin, get, post nettoyés par trim), Controller de base (vue, rediriger, erreur), Router en classe qui crée le contrôleur avec la requête ; AccueilController, EquipementController, PretController ; modèle Pret (trouver, deEquipement, valider, enregistrer, rendre) ; routes au format [méthode, motif, [Classe::class, 'méthode']] ; gabarits déplacés dans app/Views sans changement ; src/ et templates/ supprimés | Le Router doit afficher une 404 ou une 405 alors qu'aucun contrôleur n'a été trouvé ; un champ envoyé sous forme de tableau (equipement[]=1) ferait planter trim | Le Router crée un Controller de base et appelle sa méthode erreur(), d'où erreur() publique ; Request::nettoyer renvoie une chaîne vide si la valeur n'est pas une chaîne |
-| | 4 | | | |
+| 22h16 | 4 | tests/modeles.php : base temporaire dans le dossier temporaire du système, schéma chargé, fonction verifier(), 12 vérifications sur Equipement et Pret, suppression de la base et code de sortie ; config.php ne définit DB_FILE que s'il n'est pas déjà défini ; Database::fermer() | La base temporaire ne peut pas être supprimée tant que la connexion PDO reste ouverte (Windows refuse de supprimer un fichier ouvert) ; DB_FILE était une constante fixe dans config.php | Database::fermer() remet la connexion à null avant unlink ; config.php utilise if (!defined('DB_FILE')) define(...) pour que le test choisisse sa base |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -60,7 +60,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 4 : quelles parties de l'application restent impossibles à tester ainsi, et pourquoi ?**
 
-> Réponse :
+> Réponse : les contrôleurs, le Router, la classe Request et les vues. Ils lisent $_SERVER, $_GET et $_POST, envoient des en-têtes (header, http_response_code) et terminent le script avec exit dans rediriger() et erreur() : le script de test s'arrêterait au premier appel. Il faudrait les tester avec de vraies requêtes HTTP (curl ou navigateur), comme je l'ai fait pour les codes 200, 302, 404, 405 et 409.
 
 **Partie 5 : combien de fichiers la règle des 14 jours a-t-elle demandé de modifier, et lesquels ? Comment se compare l'effort avec celui de la séance 2 ?**
 
@@ -72,7 +72,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| Nombre de vérifications écrites et nombre réussies | | |
+| Nombre de vérifications écrites et nombre réussies | 12 écrites, 12 OK, code de sortie 0 ; en cassant volontairement une vérification : 1 ÉCHEC et code de sortie 1 ; la vraie base data/pret.sqlite a la même empreinte md5 avant et après | Oui |
 | `grep -rn "Database" app/Controllers app/Views` | | |
 | `grep -rnE "echo|<html|<div" app/Models` | | |
 | `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | | |
