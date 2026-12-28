@@ -5,7 +5,7 @@
 | **Numéro ETU** | ETU003361 |
 | **Nom et prénom** | RATOVONJANAHARY Gaylor |
 | **Date** | 28/12/2026 |
-| **Durée réelle** | |
+| **Durée réelle** | environ 2 h 35 (de 20h41 à 23h16) |
 | **Dépôt public** | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel) |
 | **Chemin de ce journal** | `journal/seance-04/journal-seance-04.md` |
 | **Dernier commit** | |
@@ -42,7 +42,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | 21h36 | 3 | Request (methode, chemin, get, post nettoyés par trim), Controller de base (vue, rediriger, erreur), Router en classe qui crée le contrôleur avec la requête ; AccueilController, EquipementController, PretController ; modèle Pret (trouver, deEquipement, valider, enregistrer, rendre) ; routes au format [méthode, motif, [Classe::class, 'méthode']] ; gabarits déplacés dans app/Views sans changement ; src/ et templates/ supprimés | Le Router doit afficher une 404 ou une 405 alors qu'aucun contrôleur n'a été trouvé ; un champ envoyé sous forme de tableau (equipement[]=1) ferait planter trim | Le Router crée un Controller de base et appelle sa méthode erreur(), d'où erreur() publique ; Request::nettoyer renvoie une chaîne vide si la valeur n'est pas une chaîne |
 | 22h16 | 4 | tests/modeles.php : base temporaire dans le dossier temporaire du système, schéma chargé, fonction verifier(), 12 vérifications sur Equipement et Pret, suppression de la base et code de sortie ; config.php ne définit DB_FILE que s'il n'est pas déjà défini ; Database::fermer() | La base temporaire ne peut pas être supprimée tant que la connexion PDO reste ouverte (Windows refuse de supprimer un fichier ouvert) ; DB_FILE était une constante fixe dans config.php | Database::fermer() remet la connexion à null avant unlink ; config.php utilise if (!defined('DB_FILE')) define(...) pour que le test choisisse sa base |
 | 22h36 | 5 | Règle des 14 jours ajoutée dans Pret::valider() avec la constante Pret::DUREE_MAX ; deux vérifications ajoutées au script de test (15 jours refusé, 14 jours accepté) ; audit des dépendances avec les trois grep | Savoir si les commandes grep vides prouvent vraiment quelque chose | Contre-essai : le même grep sur app/Core trouve bien $_GET et $_POST dans Request.php, et Database apparaît bien dans app/Models ; les motifs fonctionnent, donc les résultats vides sont fiables |
-| | 6 | | | |
+| 22h51 | 6 | Défi B : Pret::enRetard() (jointure avec equipements, prêts non rendus dont la date prévue est passée), méthode PretController::retards(), route GET /prets/retards, vue app/Views/retards.php, lien Retards dans le menu, une vérification de plus dans le test | Où comparer avec la date du jour : en PHP après avoir tout lu, ou dans la requête SQL | Dans la requête, avec date('Y-m-d') passée en paramètre : la base ne renvoie que les prêts utiles et le format AAAA-MM-JJ se compare correctement comme du texte |
 
 ### Questions posées par le TP
 
@@ -104,13 +104,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : partie 6, niveau 3 (comparer des approches)
+- **Essai seul avant le prompt (durée, résultat)** : 10 minutes, j'avais une version qui lisait tous les prêts avec deEquipement puis filtrait en PHP, mais il fallait boucler sur chaque équipement
+- **Prompt envoyé** : pour lister les prêts en retard, vaut-il mieux filtrer en PHP ou en SQL, et comment comparer les dates en SQLite ?
+- **Réponse retenue (résumé)** : filtrer en SQL avec WHERE date_retour_effective IS NULL AND date_retour_prevue < :jour, une jointure pour avoir la référence de l'équipement, et la date du jour fournie par PHP
+- **Réponse rejetée ou modifiée, avec la raison** : la proposition d'utiliser date('now') de SQLite a été remplacée par date('Y-m-d') de PHP, pour que l'application et la base utilisent le même fuseau horaire
+- **Vérification effectuée (documentation, test, relecture du code)** : vérification dans tests/modeles.php (le prêt de Hery prévu le 2026-12-20 sort), page /prets/retards affichée, puis vide après POST /prets/3/retour
+- **Apprentissage (une phrase, avec vos mots)** : il vaut mieux demander à la base seulement les lignes utiles que tout lire et trier en PHP.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -128,10 +128,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-04/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : B, prêts en retard
+- **Démarche suivie** : j'ai suivi le chemin MVC complet : d'abord la méthode du modèle Pret::enRetard() vérifiée dans le script de test, puis la méthode retards() du contrôleur (une seule ligne : appeler le modèle et choisir la vue), la route GET /prets/retards dans config/routes.php, la vue retards.php et le lien dans le menu.
+- **Résultat** (captures dans `journal/seance-04/captures/`) : GET /prets/retards renvoie 200 avec le prêt de Hery (ordinateur PC-014, retour prévu le 2026-12-20) ; POST /prets/retards renvoie 405 ; après le retour du prêt, la page affiche « Aucun prêt en retard. » ; le lien Retards est actif sur cette page. Captures : accueil.png, liste.png, detail.png, prets-en-retard.png, erreur-404.png.
+- **Limites constatées** : la vérification du test dépend de la date du jour (elle ne passerait plus si l'on revenait avant le 21/12/2026) ; il faudrait pouvoir passer la date à enRetard() pour un test stable. La page n'envoie aucun rappel à l'emprunteur.
 
 ---
 
@@ -189,10 +189,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
-- [ ] Aucune requête SQL dans les contrôleurs et les vues, aucun HTML dans les modèles
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-04/` du dépôt public
-- [ ] Captures dans `journal/seance-04/captures/`
-- [ ] Sources placées dans `seance-04/`, commits poussés
+- [x] `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
+- [x] Aucune requête SQL dans les contrôleurs et les vues, aucun HTML dans les modèles
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-04/` du dépôt public
+- [x] Captures dans `journal/seance-04/captures/`
+- [x] Sources placées dans `seance-04/`, commits poussés
 - [ ] Tag `seance-04` créé et poussé

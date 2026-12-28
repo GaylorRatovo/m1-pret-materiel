@@ -21,6 +21,16 @@ class Pret
         return $stmt->fetchAll();
     }
 
+    public static function enRetard(): array
+    {
+        $stmt = Database::connexion()->prepare('SELECT prets.*, equipements.reference, equipements.designation
+                                                FROM prets JOIN equipements ON equipements.id = prets.equipement_id
+                                                WHERE prets.date_retour_effective IS NULL AND prets.date_retour_prevue < :jour
+                                                ORDER BY prets.date_retour_prevue');
+        $stmt->execute([':jour' => date('Y-m-d')]);
+        return $stmt->fetchAll();
+    }
+
     public static function valider(array $valeurs): array
     {
         $erreurs = [];
