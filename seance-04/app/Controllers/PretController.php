@@ -55,6 +55,11 @@ class PretController extends Controller
         $this->rediriger('/equipements/' . $pret['equipement_id']);
     }
 
+    public function retards(): void
+    {
+        $this->vue('retards', ['prets' => Pret::enRetard()], 'Prêts en retard');
+    }
+
     private function afficherFormulaire(array $saisie, array $erreurs): void
     {
         $this->vue('formulaire', ['saisie' => $saisie, 'erreurs' => $erreurs, 'disponibles' => Equipement::disponibles()], 'Nouveau prêt');

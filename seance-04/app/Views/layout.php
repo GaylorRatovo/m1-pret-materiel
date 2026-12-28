@@ -17,7 +17,7 @@
       </button>
       <div class="collapse navbar-collapse" id="menu">
         <div class="navbar-nav">
-          <?php foreach (['/' => 'Accueil', '/equipements' => 'Équipements', '/prets/nouveau' => 'Nouveau prêt'] as $lien => $texte): ?>
+          <?php foreach (['/' => 'Accueil', '/equipements' => 'Équipements', '/prets/nouveau' => 'Nouveau prêt', '/prets/retards' => 'Retards'] as $lien => $texte): ?>
             <?php $actif = $lien === '/' ? chemin_courant() === '/' : str_starts_with(chemin_courant(), $lien); ?>
             <a class="nav-link <?= $actif ? 'active' : '' ?>" href="<?= url($lien) ?>" <?= $actif ? 'aria-current="page"' : '' ?>><?= e($texte) ?></a>
           <?php endforeach; ?>
