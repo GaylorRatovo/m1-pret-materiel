@@ -38,6 +38,8 @@ verifier(array_column(Equipement::disponibles(), 'id') === [3, 1], 'disponibles(
 verifier(Pret::valider($valide) === [], 'valider() accepte une saisie correcte');
 verifier(Pret::valider(['email' => 'pas-un-email'] + $valide) === ["L'adresse e-mail n'est pas valide."], 'valider() refuse un e-mail invalide');
 verifier(Pret::valider(['equipement' => 2] + $valide) === ["Cet équipement n'est pas disponible."], 'valider() refuse un équipement déjà prêté');
+verifier(Pret::valider(['date_retour' => '2027-01-12'] + $valide) === ['Un prêt ne peut pas dépasser 14 jours.'], 'valider() refuse un prêt de 15 jours');
+verifier(Pret::valider(['date_retour' => '2027-01-11'] + $valide) === [], 'valider() accepte un prêt de 14 jours');
 
 Pret::enregistrer($valide);
 verifier(!Equipement::estDisponible(3), "enregistrer() passe l'équipement 3 à l'état Prêté");
