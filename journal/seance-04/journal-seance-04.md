@@ -8,7 +8,7 @@
 | **Durée réelle** | environ 2 h 35 (de 20h41 à 23h16) |
 | **Dépôt public** | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel) |
 | **Chemin de ce journal** | `journal/seance-04/journal-seance-04.md` |
-| **Dernier commit** | |
+| **Dernier commit** | 496c05e (Merge branch 'feature/defi-prets-en-retard') |
 | **Système et version de PHP** | Windows 11 Pro, PHP 8.4.29 |
 
 ---
@@ -19,11 +19,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Écrire une classe PHP (méthodes, propriétés, `static`) | ☐ | ☐ | ☐ | ☐ |
-| Utiliser les espaces de noms et le chargement automatique | ☐ | ☐ | ☐ | ☐ |
-| Séparer modèle, vue et contrôleur | ☐ | ☐ | ☐ | ☐ |
-| Écrire un test automatisé simple | ☐ | ☐ | ☐ | ☐ |
-| Expliquer une règle de dépendance entre couches | ☐ | ☐ | ☐ | ☐ |
+| Écrire une classe PHP (méthodes, propriétés, `static`) | ☐ | ☐ | x | ☐ |
+| Utiliser les espaces de noms et le chargement automatique | ☐ | x | ☐ | ☐ |
+| Séparer modèle, vue et contrôleur | ☐ | ☐ | x | ☐ |
+| Écrire un test automatisé simple | ☐ | x | ☐ | ☐ |
+| Expliquer une règle de dépendance entre couches | ☐ | x | ☐ | ☐ |
 
 Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit traiter.
 
@@ -139,51 +139,51 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Rôle du modèle, de la vue et du contrôleur, en une phrase chacun**
 
-> 
+> Le modèle lit et écrit les données et applique les règles de gestion. La vue affiche des données déjà prêtes sans toucher à la base. Le contrôleur reçoit la requête, appelle le modèle et choisit la vue ou la redirection.
 
 **2. Deux règles de dépendance entre modèle, vue et contrôleur**
 
-> 
+> La vue et le contrôleur n'appellent jamais Database et ne contiennent pas de SQL. Le modèle ne produit pas de HTML, ne lit pas $_GET ou $_POST et ne redirige pas.
 
 **3. Rôle du chargeur automatique et association d'une classe à un fichier**
 
-> 
+> Il charge une classe seulement quand elle est utilisée pour la première fois, sans require à écrire : PHP appelle la fonction donnée à spl_autoload_register. App\Models\Pret devient app/Models/Pret.php : on retire le préfixe App\, on remplace les \ par / et on ajoute .php.
 
 **4. Pourquoi tester un modèle sans passer par le navigateur ?**
 
-> 
+> Une seule commande vérifie toutes les règles en une seconde, à chaque modification, sur une base temporaire qui ne touche pas la vraie, et on voit tout de suite quelle règle est cassée.
 
 **5. Différence entre une méthode `static` et une méthode d'instance, avec un exemple de chaque dans l'application**
 
-> 
+> Une méthode static s'appelle sur la classe sans new, par exemple Equipement::trouver(3) ou Database::connexion(). Une méthode d'instance s'appelle sur un objet créé avec new et peut utiliser $this, par exemple $routeur->repartir() ou $this->vue() dans un contrôleur, qui lit $this->requete.
 
 **6. Deux limites de ce MVC fait maison**
 
-> 
+> 1. Le routeur, Request, Controller et le chargeur sont à maintenir nous-mêmes. 2. Il manque des fonctions courantes : protection CSRF, sessions et messages après redirection, gestion propre des exceptions.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : qui fait quoi entre le modèle, la vue et le contrôleur.
+- **Une notion encore floue** : le chargeur automatique et les espaces de noms.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : app/Core/Router.php, (new $classe($requete))->$action(...array_map('intval', $parametres));
+- **Part du travail assistée par l'IA** (estimation en %) : 40 %
 - **Trois éléments de code écrits à la main qu'une bibliothèque pourrait fournir (pour la séance 5)** :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 5** :
+  1. Le chargeur automatique (Composer en fournit un).
+  2. La validation des formulaires.
+  3. Le routeur.
+- **Question à poser en début de séance 5** : quand vaut-il mieux prendre un framework plutôt que ce MVC fait maison ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Écrire une classe PHP (méthodes, propriétés, `static`) | ☐ | ☐ | ☐ | ☐ |
-| Utiliser les espaces de noms et le chargement automatique | ☐ | ☐ | ☐ | ☐ |
-| Séparer modèle, vue et contrôleur | ☐ | ☐ | ☐ | ☐ |
-| Écrire un test automatisé simple | ☐ | ☐ | ☐ | ☐ |
-| Expliquer une règle de dépendance entre couches | ☐ | ☐ | ☐ | ☐ |
+| Écrire une classe PHP (méthodes, propriétés, `static`) | ☐ | ☐ | x | ☐ |
+| Utiliser les espaces de noms et le chargement automatique | ☐ | x | ☐ | ☐ |
+| Séparer modèle, vue et contrôleur | ☐ | ☐ | x | ☐ |
+| Écrire un test automatisé simple | ☐ | ☐ | x | ☐ |
+| Expliquer une règle de dépendance entre couches | ☐ | ☐ | x | ☐ |
 
 ---
 
@@ -195,4 +195,4 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 - [x] Journal placé dans `journal/seance-04/` du dépôt public
 - [x] Captures dans `journal/seance-04/captures/`
 - [x] Sources placées dans `seance-04/`, commits poussés
-- [ ] Tag `seance-04` créé et poussé
+- [x] Tag `seance-04` créé et poussé
