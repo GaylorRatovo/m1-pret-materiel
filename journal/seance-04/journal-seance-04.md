@@ -38,7 +38,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 20h51 | 1 | app/Core/Database.php avec la méthode statique connexion() ; modèle app/Models/Equipement.php avec trouver, tous, disponibles, estDisponible et decompte ; essai de chaque méthode en ligne de commande | php ne démarrait plus du tout : Windows bloquait php8.dll (Smart App Control), aucune trace dans l'historique de protection | Cause trouvée dans le journal Code Integrity ; PHP 8.4.29 lancé dans un conteneur Docker (image php:8.4-cli) avec le dossier du projet monté |
-| | 2 | | | |
+| 21h16 | 2 | app/autoload.php avec spl_autoload_register (préfixe App\, barres inverses remplacées par /) ; config.php et routes.php déplacés dans config/ ; app/helpers.php sans les fonctions d'affichage ; nouveau public/index.php ; init.php passe par Database ; essai.php lancé puis supprimé | Le site ne répond plus après le nouveau index.php : les classes Request et Router n'existent pas encore | Normal à ce stade, elles sont écrites en partie 3 ; l'essai se fait en ligne de commande avec php essai.php qui affiche les 4 équipements triés par référence |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -52,7 +52,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 2 : quand PHP appelle-t-il la fonction du chargeur ? Que se passe-t-il si le nom du fichier ne correspond pas au nom de la classe ?**
 
-> Réponse :
+> Réponse : PHP appelle la fonction au moment où une classe est utilisée (new, appel statique, Classe::class dans un instanceof...) alors qu'elle n'est pas encore chargée ; il lui passe le nom complet, par exemple App\Models\Equipement, qui devient app/Models/Equipement.php. Si le fichier ne porte pas le même nom que la classe, is_file renvoie false, rien n'est chargé et PHP s'arrête avec Fatal error: Uncaught Error: Class "App\Models\Inconnu" not found (essayé avec une classe inexistante).
 
 **Partie 3 : pourquoi la méthode `erreur()` du contrôleur de base est-elle publique ? Que gagne-t-on à regrouper la validation dans le modèle ?**
 

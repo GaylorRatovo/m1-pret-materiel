@@ -1,9 +1,10 @@
 <?php
-require __DIR__ . '/../src/config.php';
-require RACINE . '/src/db.php';
-require RACINE . '/src/helpers.php';
-require RACINE . '/src/actions.php';
-require RACINE . '/src/router.php';
+require __DIR__ . '/../config/config.php';
+require RACINE . '/app/autoload.php';
+require RACINE . '/app/helpers.php';
 
-$routes = require RACINE . '/src/routes.php';
-repartir($_SERVER['REQUEST_METHOD'], chemin_courant(), $routes);
+use App\Core\Request;
+use App\Core\Router;
+
+$routeur = new Router(require RACINE . '/config/routes.php');
+$routeur->repartir(new Request());
