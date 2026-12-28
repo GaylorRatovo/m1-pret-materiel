@@ -18,4 +18,9 @@ class Database
 
         return self::$pdo;
     }
+
+    public static function fermer(): void
+    {
+        self::$pdo = null;
+    }
 }
