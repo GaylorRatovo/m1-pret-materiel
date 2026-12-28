@@ -41,7 +41,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | 21h16 | 2 | app/autoload.php avec spl_autoload_register (préfixe App\, barres inverses remplacées par /) ; config.php et routes.php déplacés dans config/ ; app/helpers.php sans les fonctions d'affichage ; nouveau public/index.php ; init.php passe par Database ; essai.php lancé puis supprimé | Le site ne répond plus après le nouveau index.php : les classes Request et Router n'existent pas encore | Normal à ce stade, elles sont écrites en partie 3 ; l'essai se fait en ligne de commande avec php essai.php qui affiche les 4 équipements triés par référence |
 | 21h36 | 3 | Request (methode, chemin, get, post nettoyés par trim), Controller de base (vue, rediriger, erreur), Router en classe qui crée le contrôleur avec la requête ; AccueilController, EquipementController, PretController ; modèle Pret (trouver, deEquipement, valider, enregistrer, rendre) ; routes au format [méthode, motif, [Classe::class, 'méthode']] ; gabarits déplacés dans app/Views sans changement ; src/ et templates/ supprimés | Le Router doit afficher une 404 ou une 405 alors qu'aucun contrôleur n'a été trouvé ; un champ envoyé sous forme de tableau (equipement[]=1) ferait planter trim | Le Router crée un Controller de base et appelle sa méthode erreur(), d'où erreur() publique ; Request::nettoyer renvoie une chaîne vide si la valeur n'est pas une chaîne |
 | 22h16 | 4 | tests/modeles.php : base temporaire dans le dossier temporaire du système, schéma chargé, fonction verifier(), 12 vérifications sur Equipement et Pret, suppression de la base et code de sortie ; config.php ne définit DB_FILE que s'il n'est pas déjà défini ; Database::fermer() | La base temporaire ne peut pas être supprimée tant que la connexion PDO reste ouverte (Windows refuse de supprimer un fichier ouvert) ; DB_FILE était une constante fixe dans config.php | Database::fermer() remet la connexion à null avant unlink ; config.php utilise if (!defined('DB_FILE')) define(...) pour que le test choisisse sa base |
-| | 5 | | | |
+| 22h36 | 5 | Règle des 14 jours ajoutée dans Pret::valider() avec la constante Pret::DUREE_MAX ; deux vérifications ajoutées au script de test (15 jours refusé, 14 jours accepté) ; audit des dépendances avec les trois grep | Savoir si les commandes grep vides prouvent vraiment quelque chose | Contre-essai : le même grep sur app/Core trouve bien $_GET et $_POST dans Request.php, et Database apparaît bien dans app/Models ; les motifs fonctionnent, donc les résultats vides sont fiables |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -64,7 +64,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 5 : combien de fichiers la règle des 14 jours a-t-elle demandé de modifier, et lesquels ? Comment se compare l'effort avec celui de la séance 2 ?**
 
-> Réponse :
+> Réponse : un seul fichier pour la règle, app/Models/Pret.php (une constante et une condition dans valider()), plus tests/modeles.php pour la vérifier. Aucun contrôleur ni aucune vue n'a changé : le message s'affiche dans la liste d'erreurs déjà prévue. En séance 2, la validation était au milieu de formulaire.php, avec le SQL et le HTML : il aurait fallu modifier cette page, la relire en entier et tester seulement à la main dans le navigateur.
 
 ---
 
@@ -73,18 +73,18 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
 | Nombre de vérifications écrites et nombre réussies | 12 écrites, 12 OK, code de sortie 0 ; en cassant volontairement une vérification : 1 ÉCHEC et code de sortie 1 ; la vraie base data/pret.sqlite a la même empreinte md5 avant et après | Oui |
-| `grep -rn "Database" app/Controllers app/Views` | | |
-| `grep -rnE "echo|<html|<div" app/Models` | | |
-| `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | | |
-| Routes de la séance 3 conservées (codes 200, 404, 405, 302) | | |
+| `grep -rn "Database" app/Controllers app/Views` | Aucune ligne | Oui |
+| `grep -rnE "echo|<html|<div" app/Models` | Aucune ligne | Oui |
+| `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | Aucune ligne (contre-essai sur app/Core : 2 lignes dans Request.php) | Oui |
+| Routes de la séance 3 conservées (codes 200, 404, 405, 302) | GET / 200, /equipements/ 200, /equipements/3?q=x 200, /equipements/999 404, /equipements/abc 404, POST /equipements 405, GET /prets/3/retour 405, POST /prets/3/retour 302 puis 409, POST /prets/99/retour 404, /index.php 404, formulaire invalide 200 avec erreurs, formulaire valide 302, /data/pret.sqlite et /app/Core/Database.php 404 | Oui |
 
 ---
 
 ## 4. Expérience A de la partie 5 : modifier une règle de gestion
 
-- **Règle ajoutée (durée maximale de 14 jours) et fichiers modifiés** :
-- **Même modification dans la séance 2 : fichiers concernés** :
-- **Conclusion sur la séparation des responsabilités** :
+- **Règle ajoutée (durée maximale de 14 jours) et fichiers modifiés** : constante DUREE_MAX = 14 et une condition elseif dans Pret::valider() (date_create(sortie)->diff(date_create(retour))->days > 14) ; un fichier de l'application modifié, app/Models/Pret.php, plus deux vérifications dans tests/modeles.php. Essai : un prêt du 28/12/2026 au 01/02/2027 renvoie le formulaire avec « Un prêt ne peut pas dépasser 14 jours. »
+- **Même modification dans la séance 2 : fichiers concernés** : formulaire.php, qui mélangeait lecture de $_POST, validation, SQL et HTML ; il aurait fallu trouver la bonne place au milieu de la page et ne pouvoir vérifier qu'en remplissant le formulaire à la main.
+- **Conclusion sur la séparation des responsabilités** : une règle de gestion ne touche que le modèle ; le contrôleur et la vue n'ont pas bougé et la règle se vérifie en une seconde avec php tests/modeles.php.
 
 ---
 

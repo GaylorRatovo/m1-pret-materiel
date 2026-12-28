@@ -5,6 +5,8 @@ use App\Core\Database;
 
 class Pret
 {
+    public const DUREE_MAX = 14;
+
     public static function trouver(int $id): array|false
     {
         $stmt = Database::connexion()->prepare('SELECT * FROM prets WHERE id = :id');
@@ -32,6 +34,8 @@ class Pret
             $erreurs[] = 'Les deux dates sont obligatoires.';
         } elseif ($valeurs['date_retour'] < $valeurs['date_sortie']) {
             $erreurs[] = 'Le retour prévu ne peut pas être avant la date de sortie.';
+        } elseif (date_create($valeurs['date_sortie'])->diff(date_create($valeurs['date_retour']))->days > self::DUREE_MAX) {
+            $erreurs[] = 'Un prêt ne peut pas dépasser ' . self::DUREE_MAX . ' jours.';
         }
         if (!Equipement::estDisponible($valeurs['equipement'])) {
             $erreurs[] = "Cet équipement n'est pas disponible.";
