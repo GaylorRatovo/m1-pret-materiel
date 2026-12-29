@@ -1,18 +1,18 @@
 <?php
 namespace App\Controllers;
 
-use App\Core\Controller;
 use App\Models\Equipement;
 use App\Models\Pret;
+use Flight;
 
-class PretController extends Controller
+class PretController
 {
     public function formulaire(): void
     {
         $saisie = [
             'emprunteur'  => '',
             'email'       => '',
-            'equipement'  => (int) $this->requete->get('equipement'),
+            'equipement'  => (int) champ('query', 'equipement'),
             'date_sortie' => '',
             'date_retour' => '',
             'remarques'   => '',
@@ -23,12 +23,12 @@ class PretController extends Controller
     public function enregistrer(): void
     {
         $saisie = [
-            'emprunteur'  => $this->requete->post('emprunteur'),
-            'email'       => $this->requete->post('email'),
-            'equipement'  => (int) $this->requete->post('equipement'),
-            'date_sortie' => $this->requete->post('date_sortie'),
-            'date_retour' => $this->requete->post('date_retour'),
-            'remarques'   => $this->requete->post('remarques'),
+            'emprunteur'  => champ('data', 'emprunteur'),
+            'email'       => champ('data', 'email'),
+            'equipement'  => (int) champ('data', 'equipement'),
+            'date_sortie' => champ('data', 'date_sortie'),
+            'date_retour' => champ('data', 'date_retour'),
+            'remarques'   => champ('data', 'remarques'),
         ];
 
         $erreurs = Pret::valider($saisie);
@@ -38,30 +38,30 @@ class PretController extends Controller
         }
 
         Pret::enregistrer($saisie);
-        $this->rediriger('/equipements/' . $saisie['equipement']);
+        Flight::redirect('/equipements/' . $saisie['equipement']);
     }
 
-    public function retour(int $id): void
+    public function retour(string $id): void
     {
-        $pret = Pret::trouver($id);
+        $pret = Pret::trouver((int) $id);
         if (!$pret) {
-            $this->erreur(404, 'Prêt introuvable.');
+            erreur(404, 'Prêt introuvable.');
         }
         if ($pret['date_retour_effective'] !== null) {
-            $this->erreur(409, 'Ce prêt a déjà été rendu.');
+            erreur(409, 'Ce prêt a déjà été rendu.');
         }
 
-        Pret::rendre($id);
-        $this->rediriger('/equipements/' . $pret['equipement_id']);
+        Pret::rendre((int) $id);
+        Flight::redirect('/equipements/' . $pret['equipement_id']);
     }
 
     public function retards(): void
     {
-        $this->vue('retards', ['prets' => Pret::enRetard()], 'Prêts en retard');
+        afficher('retards', ['prets' => Pret::enRetard()], 'Prêts en retard');
     }
 
     private function afficherFormulaire(array $saisie, array $erreurs): void
     {
-        $this->vue('formulaire', ['saisie' => $saisie, 'erreurs' => $erreurs, 'disponibles' => Equipement::disponibles()], 'Nouveau prêt');
+        afficher('formulaire', ['saisie' => $saisie, 'erreurs' => $erreurs, 'disponibles' => Equipement::disponibles()], 'Nouveau prêt');
     }
 }
