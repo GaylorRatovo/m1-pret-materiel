@@ -5,10 +5,10 @@
 | **Numéro ETU** | ETU003361 |
 | **Nom et prénom** | RATOVONJANAHARY Gaylor |
 | **Date** | 29/12/2026 |
-| **Durée réelle** | |
+| **Durée réelle** | environ 2 h 30 (de 14h21 à 16h53) |
 | **Dépôt public** | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel) |
 | **Chemin de ce journal** | `journal/seance-05/journal-seance-05.md` |
-| **Dernier commit** | |
+| **Dernier commit** | 463d7a8 (Merge branch 'feature/defi-groupe-filtre') |
 | **Système et version de Composer et PHP** | Windows 11 Pro, PHP 8.4.29 et Composer 2.11.4 lancés dans Docker (images php:8.4-cli et composer:2), Flight 3.19.6 |
 
 ---
@@ -156,60 +156,60 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Apport de Composer à un projet PHP**
 
-> 
+> Composer télécharge les bibliothèques demandées (composer require) dans vendor/, avec des versions compatibles avec composer.json, note les versions exactes dans composer.lock, et génère vendor/autoload.php, qui charge les bibliothèques et aussi mes propres classes grâce à la section autoload (PSR-4, App\ vers app/).
 
 **2. Pourquoi versionner `composer.lock` mais pas `vendor/` ?**
 
-> 
+> composer.lock est un petit fichier texte qui suffit pour réinstaller exactement les mêmes versions avec composer install ; vendor/ est gros, généré automatiquement et se reconstruit à partir du lock, il n'a donc rien à faire dans git.
 
 **3. Comment Flight associe-t-il une route à une méthode de contrôleur ?**
 
-> 
+> Avec Flight::route('GET /equipements/@id:[0-9]+', [EquipementController::class, 'detail']) : quand la méthode HTTP et l'adresse correspondent, Flight crée lui-même l'objet avec new et appelle detail() en lui passant le paramètre id sous forme de chaîne.
 
 **4. Un comportement de Flight qui a différé de votre routeur de la séance 4**
 
-> 
+> Flight redirige avec le code 303 au lieu de 302, donne les paramètres d'URL en chaînes (d'où l'erreur avec int $id, car Dispatcher.php est en strict_types) et ne tient pas compte des majuscules : /EQUIPEMENTS/2 répond 200 alors que mon routeur répondait 404.
 
 **5. Deux éléments que Flight ne fournit pas et que l'application doit toujours écrire**
 
-> 
+> L'accès aux données avec le SQL (Equipement, Pret, Database) et la validation des formulaires avec les règles de gestion (Pret::valider, règle des 14 jours).
 
 **6. Une raison d'utiliser un micro-framework et une raison de s'en passer**
 
-> 
+> Pour : moins de code générique à écrire et à maintenir (environ 113 lignes supprimées), et ce code est déjà testé par d'autres. Contre : on dépend d'un code qu'on n'a pas écrit, avec ses choix par défaut (303, strict_types, majuscules ignorées) et ses mises à jour à suivre.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : déclarer des routes avec Flight::route et des contraintes comme @id:[0-9]+.
+- **Une notion encore floue** : Flight::render avec la clé 'contenu', puis le rendu du layout qui insère ce contenu.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : app/helpers.php, dans champ() : $valeur = Flight::request()->{$source}[$cle] ?? '';
+- **Part du travail assistée par l'IA** (estimation en %) : 30 %
 - **Résultat de l'installation de Docker (pour la séance 6)** :
   1. Docker Desktop déjà installé sous Windows 11 Pro (utilisé depuis la séance 4 pour PHP)
   2. docker --version : Docker version 29.6.2, build dfc4efb
   3. docker run hello-world : Hello from Docker!
-- **Question à poser en début de séance 6** :
+- **Question à poser en début de séance 6** : quelle différence entre un conteneur Docker et une machine virtuelle ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Utiliser Composer (`require`, `install`, `dump-autoload`) | ☐ | ☐ | ☐ | ☐ |
-| Déclarer des routes avec contraintes | ☐ | ☐ | ☐ | ☐ |
-| Lire et produire une requête et une réponse HTTP avec un framework | ☐ | ☐ | ☐ | ☐ |
-| Lire le code source d'une bibliothèque | ☐ | ☐ | ☐ | ☐ |
-| Comparer code maison et framework | ☐ | ☐ | ☐ | ☐ |
+| Utiliser Composer (`require`, `install`, `dump-autoload`) | ☐ | ☐ | x | ☐ |
+| Déclarer des routes avec contraintes | ☐ | ☐ | x | ☐ |
+| Lire et produire une requête et une réponse HTTP avec un framework | ☐ | ☐ | x | ☐ |
+| Lire le code source d'une bibliothèque | ☐ | ☐ | x | ☐ |
+| Comparer code maison et framework | ☐ | ☐ | x | ☐ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `composer install`, `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
-- [ ] `composer.json` et `composer.lock` versionnés, `vendor/` ignoré
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-05/` du dépôt public
-- [ ] Captures dans `journal/seance-05/captures/`
-- [ ] Sources placées dans `seance-05/`, commits poussés
-- [ ] Tag `seance-05` créé et poussé
+- [x] `composer install`, `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
+- [x] `composer.json` et `composer.lock` versionnés, `vendor/` ignoré
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-05/` du dépôt public
+- [x] Captures dans `journal/seance-05/captures/`
+- [x] Sources placées dans `seance-05/`, commits poussés
+- [x] Tag `seance-05` créé et poussé
