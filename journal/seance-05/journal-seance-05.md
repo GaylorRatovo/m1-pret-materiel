@@ -41,7 +41,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | 15h08 | 2 | public/index.php avec Flight::start(), trois premières routes dont GET /equipements/@id:[0-9]+, lecture de q avec Flight::request()->query, fonctions afficher() et erreur() dans app/helpers.php, AccueilController et EquipementController sans héritage. Tests de /, /equipements, /equipements/2, /equipements/abc | Avec detail(int $id), /equipements/2 renvoie une erreur 500 | Paramètre déclaré string $id, puis converti avec (int) dans la méthode |
 | 15h52 | 3 | Six routes déclarées avec Flight, PretController migré (champs lus dans query et data par la fonction champ()), Flight::redirect() après l'enregistrement et le retour, Flight::map('notFound') et Flight::map('methodNotFound') qui appellent erreur(), chemin_courant() lit Flight::request()->url. Suppression de Router.php, Request.php et Controller.php | La 405 par défaut de Flight affiche un texte brut (Method Not Allowed. Allowed Methods are: POST) sans la mise en page | methodNotFound redéfini avec Flight::map pour afficher la page d'erreur habituelle, comme pour notFound |
 | 16h08 | 4 | Tableau de comparaison séance 4 / Flight et conclusion | Estimer les lignes supprimées | Comptage avec wc -l des fichiers supprimés : Router.php 40, Request.php 30, Controller.php 31, autoload.php 12 |
-| | 5 | | | |
+| 16h27 | 5 | Lecture de Route.php, Router.php, Engine.php et Dispatcher.php, tests curl -i de GET /prets/3/retour et d'une redirection | Après une modification, le serveur dans Docker servait parfois encore l'ancienne version du fichier | Attendre une ou deux secondes avant de relancer curl (synchronisation du dossier monté dans le conteneur) |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -74,7 +74,7 @@ En tout, environ 113 lignes supprimées (Router.php 40, Request.php 30, Controll
 
 **Partie 5 : quelle différence de comportement avec votre routeur de la séance 4 ? Qu'apporte la lecture du code source par rapport à la documentation ?**
 
-> Réponse :
+> Réponse : Les codes 404 et 405 sont les mêmes, mais plusieurs détails changent : Flight compare les adresses sans tenir compte des majuscules (/EQUIPEMENTS/2 répond 200, mon routeur répondait 404), accepte une barre finale et une chaîne de requête dans la comparaison elle-même, donne les paramètres en chaînes au lieu d'entiers, redirige en 303 au lieu de 302, et sa réponse 405 par défaut ajoute l'en-tête Allow: POST avec un simple texte. La documentation dit ce qu'on peut faire ; le code source montre ce qui se passe vraiment, avec les valeurs par défaut que la documentation ne détaille pas (le 303, le drapeau i de l'expression, le strict_types qui provoque la TypeError). Quand un comportement surprend, lire le code donne la réponse exacte en quelques minutes.
 
 ---
 
@@ -97,9 +97,9 @@ Autres vérifications : POST /prets/4/retour répond 303 puis 409 au deuxième e
 
 ## 4. Expérience de la partie 5 : lire le code de Flight
 
-- **Fichier et ligne où `@id:[0-9]+` devient une expression régulière** :
-- **Code obtenu pour `GET /prets/3/retour` et endroit du code source qui le décide** :
-- **Code de redirection par défaut de Flight, comparé à celui de la séance 4** :
+- **Fichier et ligne où `@id:[0-9]+` devient une expression régulière** : vendor/flightphp/core/flight/net/Route.php, lignes 151 à 161, dans matchUrl(). preg_replace_callback cherche chaque @nom suivi ou non de :motif et remplace @id:[0-9]+ par le groupe nommé (?P\<id>[0-9]+) ; sans contrainte, @id accepte tout caractère sauf / et ?. Ligne 164, une barre finale facultative est ajoutée. Ligne 167, l'expression est entourée de #^ et $#, accepte une chaîne de requête à la fin et porte le drapeau i, donc les majuscules ne comptent pas.
+- **Code obtenu pour `GET /prets/3/retour` et endroit du code source qui le décide** : 405. Dans net/Router.php, lignes 283 à 289, quand aucune route ne correspond à la méthode, Flight garde dans executedRoute une route dont l'adresse correspond mais pas la méthode. Puis Engine.php, ligne 702 : si matchUrl est vrai et matchMethod faux, il appelle methodNotFound ; _methodNotFound (lignes 912 à 920) ajoute l'en-tête Allow: POST et fait halt(405, 'Method Not Allowed. Allowed Methods are: POST'). Dans mon application, methodNotFound est redéfini par Flight::map pour afficher la page d'erreur avec la mise en page, le code reste 405.
+- **Code de redirection par défaut de Flight, comparé à celui de la séance 4** : 303 See Other, observé avec curl -i après un POST valide. Engine.php, ligne 928 : public function _redirect(string $url, int $code = 303). À la séance 4, header('Location: ...') sans code faisait envoyer 302 Found par PHP. 303 est plus précis après un formulaire : il demande explicitement au navigateur de suivre la redirection en GET.
 
 ---
 
