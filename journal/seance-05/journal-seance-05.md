@@ -38,7 +38,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 14h47 | 1 | Mise en place : copie de seance-04 en seance-05, composer init, composer require flightphp/core (v3.19.6), vendor/ ajouté au .gitignore. Partie 1 : section autoload psr-4 "App\\": "app/" dans composer.json, composer dump-autoload, suppression de app/autoload.php, require de vendor/autoload.php dans public/index.php, init.php et tests/modeles.php. Les 15 tests passent | Composer n'est pas installé sur le PC et php.exe reste bloqué par Smart App Control (séance 4) | Composer lancé dans Docker avec l'image composer:2, PHP dans l'image php:8.4-cli comme à la séance 4 |
-| | 2 | | | |
+| 15h08 | 2 | public/index.php avec Flight::start(), trois premières routes dont GET /equipements/@id:[0-9]+, lecture de q avec Flight::request()->query, fonctions afficher() et erreur() dans app/helpers.php, AccueilController et EquipementController sans héritage. Tests de /, /equipements, /equipements/2, /equipements/abc | Avec detail(int $id), /equipements/2 renvoie une erreur 500 | Paramètre déclaré string $id, puis converti avec (int) dans la méthode |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -52,7 +52,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 **Partie 2 : qui crée l'objet contrôleur : votre code ou Flight ? Que se passe-t-il si une méthode de contrôleur déclare un paramètre `int $id` ? Notez le message d'erreur exact et son explication.**
 
-> Réponse :
+> Réponse : C'est Flight qui crée l'objet : dans vendor/flightphp/core/flight/core/Dispatcher.php, ligne 342, $class = new $class($this->engine); puis ligne 344, return $class->$method(...$params);. Mon code donne seulement le nom de la classe et de la méthode dans config/routes.php. Avec public function detail(int $id), la page /equipements/2 répond 500. Message exact (affiché après Flight::set('flight.debug', true)) : App\Controllers\EquipementController::detail(): Argument #1 ($id) must be of type int, string given, called in /app/vendor/flightphp/core/flight/core/Dispatcher.php on line 344. Explication : Flight passe les paramètres d'URL sous forme de chaînes (la valeur capturée par l'expression régulière, Route.php ligne 171), et Dispatcher.php commence par declare(strict_types=1). En mode strict, PHP ne convertit pas la chaîne "2" en entier 2 et lève une TypeError. À la séance 4, mon routeur faisait lui-même array_map('intval', ...). Correction : déclarer string $id et convertir avec (int) dans la méthode, comme le demande l'exigence 3 de la partie 3.
 
 **Partie 4 : quelle conclusion tirez-vous du tableau de comparaison : fonctions prises en charge par le micro-framework, et éléments restant à votre charge ?**
 
@@ -121,7 +121,8 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| bash: composer: command not found | Composer n'est pas installé, et php.exe est bloqué par Smart App Control | Composer lancé dans Docker (image composer:2) | Vérifier composer --version dès la mise en place |
+| App\Controllers\EquipementController::detail(): Argument #1 ($id) must be of type int, string given, called in /app/vendor/flightphp/core/flight/core/Dispatcher.php on line 344 (erreur 500 sur /equipements/2) | Flight passe les paramètres d'URL en chaînes, et Dispatcher.php est en strict_types=1 | detail(string $id) puis (int) $id dans la méthode | Déclarer les paramètres d'URL en string et convertir soi-même |
 
 ---
 
