@@ -37,7 +37,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 14h47 | 1 | Mise en place : copie de seance-04 en seance-05, composer init, composer require flightphp/core (v3.19.6), vendor/ ajouté au .gitignore. Partie 1 : section autoload psr-4 "App\\": "app/" dans composer.json, composer dump-autoload, suppression de app/autoload.php, require de vendor/autoload.php dans public/index.php, init.php et tests/modeles.php. Les 15 tests passent | Composer n'est pas installé sur le PC et php.exe reste bloqué par Smart App Control (séance 4) | Composer lancé dans Docker avec l'image composer:2, PHP dans l'image php:8.4-cli comme à la séance 4 |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -48,7 +48,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 **Partie 1 : que contient `composer.lock` et pourquoi le versionne-t-on ? Quelle différence entre `composer install` et `composer update` ?**
 
-> Réponse :
+> Réponse : composer.lock contient la liste exacte des paquets installés avec leur version précise (flightphp/core v3.19.6), l'adresse et le commit d'où ils viennent, et une empreinte du contenu. On le versionne pour que tout le monde (enseignant, autre développeur, serveur) installe exactement les mêmes versions que moi avec composer install, même si une version plus récente est sortie entre-temps. composer install lit composer.lock et installe ces versions exactes dans vendor/ sans rien changer au fichier. composer update ignore le lock, cherche la version la plus récente permise par composer.json (^3.19 veut dire 3.19 ou plus, mais moins que 4.0) et réécrit composer.lock.
 
 **Partie 2 : qui crée l'objet contrôleur : votre code ou Flight ? Que se passe-t-il si une méthode de contrôleur déclare un paramètre `int $id` ? Notez le message d'erreur exact et son explication.**
 
