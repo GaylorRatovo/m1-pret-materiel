@@ -40,7 +40,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | 14h47 | 1 | Mise en place : copie de seance-04 en seance-05, composer init, composer require flightphp/core (v3.19.6), vendor/ ajouté au .gitignore. Partie 1 : section autoload psr-4 "App\\": "app/" dans composer.json, composer dump-autoload, suppression de app/autoload.php, require de vendor/autoload.php dans public/index.php, init.php et tests/modeles.php. Les 15 tests passent | Composer n'est pas installé sur le PC et php.exe reste bloqué par Smart App Control (séance 4) | Composer lancé dans Docker avec l'image composer:2, PHP dans l'image php:8.4-cli comme à la séance 4 |
 | 15h08 | 2 | public/index.php avec Flight::start(), trois premières routes dont GET /equipements/@id:[0-9]+, lecture de q avec Flight::request()->query, fonctions afficher() et erreur() dans app/helpers.php, AccueilController et EquipementController sans héritage. Tests de /, /equipements, /equipements/2, /equipements/abc | Avec detail(int $id), /equipements/2 renvoie une erreur 500 | Paramètre déclaré string $id, puis converti avec (int) dans la méthode |
 | 15h52 | 3 | Six routes déclarées avec Flight, PretController migré (champs lus dans query et data par la fonction champ()), Flight::redirect() après l'enregistrement et le retour, Flight::map('notFound') et Flight::map('methodNotFound') qui appellent erreur(), chemin_courant() lit Flight::request()->url. Suppression de Router.php, Request.php et Controller.php | La 405 par défaut de Flight affiche un texte brut (Method Not Allowed. Allowed Methods are: POST) sans la mise en page | methodNotFound redéfini avec Flight::map pour afficher la page d'erreur habituelle, comme pour notFound |
-| | 4 | | | |
+| 16h08 | 4 | Tableau de comparaison séance 4 / Flight et conclusion | Estimer les lignes supprimées | Comptage avec wc -l des fichiers supprimés : Router.php 40, Request.php 30, Controller.php 31, autoload.php 12 |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -56,7 +56,21 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 **Partie 4 : quelle conclusion tirez-vous du tableau de comparaison : fonctions prises en charge par le micro-framework, et éléments restant à votre charge ?**
 
-> Réponse :
+> Réponse : Flight prend en charge tout ce qui touche à HTTP : lire la méthode, le chemin et les paramètres, choisir la route, extraire les paramètres d'URL, répondre 404 ou 405, rediriger, rendre un gabarit. Composer charge les classes. Restent à ma charge : les modèles et le SQL (Equipement, Pret, Database), la validation des formulaires, les règles de gestion (14 jours, équipement disponible, prêt déjà rendu en 409), les gabarits HTML et la conversion des paramètres en entiers. Le code qui reste est celui qui est propre à l'application ; le code générique a disparu.
+
+| Fonction | Séance 4 (code écrit par vous) | Séance 5 (Flight) | Lignes de code supprimées (estimation) |
+|---|---|---|---|
+| Lecture de la méthode et du chemin | Request::methode() et Request::chemin() lisent $_SERVER | Flight::request()->method et Flight::request()->url | environ 10 |
+| Correspondance des routes | Router::repartir() parcourt la table et teste chaque motif avec preg_match | Flight::route('GET /equipements', ...) ; Flight parcourt les routes lui-même | environ 20 |
+| Paramètres d'URL | Router::motif() transforme {id} en (?P\<id>\d+), puis array_filter et intval | @id:[0-9]+ ; Flight capture la valeur et la passe en chaîne à la méthode | environ 6 |
+| Lecture de GET et POST | Request::get() et Request::post() lisent $_GET et $_POST et nettoient | Flight::request()->query et ->data, plus une petite fonction champ() qui garde trim et le contrôle is_string | environ 12 |
+| Rendu des vues | Controller::vue() avec extract, ob_start et ob_get_clean | Flight::render($gabarit, $donnees, 'contenu') puis Flight::render('layout'), dans afficher() | environ 7 (remplacées par 4) |
+| Réponses 404 et 405 | Le routeur retient si le chemin existe, puis appelle erreur(405) ou erreur(404) | Flight décide seul entre notFound et methodNotFound ; Flight::map les redirige vers ma page d'erreur | environ 6 |
+| Redirection | Controller::rediriger() avec header('Location') et exit (code 302) | Flight::redirect() (code 303) | environ 5 |
+| Chargement des classes | app/autoload.php avec spl_autoload_register | vendor/autoload.php généré par Composer (PSR-4, section autoload de composer.json) | 12 |
+
+En tout, environ 113 lignes supprimées (Router.php 40, Request.php 30, Controller.php 31, autoload.php 12) et une vingtaine de lignes ajoutées (afficher, erreur, champ, deux Flight::map).
+
 
 **Partie 5 : quelle différence de comportement avec votre routeur de la séance 4 ? Qu'apporte la lecture du code source par rapport à la documentation ?**
 
