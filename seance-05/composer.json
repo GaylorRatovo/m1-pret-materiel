@@ -1,0 +1,6 @@
+{
+    "name": "etu/pret-materiel",
+    "require": {
+        "flightphp/core": "^3.19"
+    }
+}
