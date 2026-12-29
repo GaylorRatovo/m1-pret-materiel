@@ -39,7 +39,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 |---|---|---|---|---|
 | 14h47 | 1 | Mise en place : copie de seance-04 en seance-05, composer init, composer require flightphp/core (v3.19.6), vendor/ ajouté au .gitignore. Partie 1 : section autoload psr-4 "App\\": "app/" dans composer.json, composer dump-autoload, suppression de app/autoload.php, require de vendor/autoload.php dans public/index.php, init.php et tests/modeles.php. Les 15 tests passent | Composer n'est pas installé sur le PC et php.exe reste bloqué par Smart App Control (séance 4) | Composer lancé dans Docker avec l'image composer:2, PHP dans l'image php:8.4-cli comme à la séance 4 |
 | 15h08 | 2 | public/index.php avec Flight::start(), trois premières routes dont GET /equipements/@id:[0-9]+, lecture de q avec Flight::request()->query, fonctions afficher() et erreur() dans app/helpers.php, AccueilController et EquipementController sans héritage. Tests de /, /equipements, /equipements/2, /equipements/abc | Avec detail(int $id), /equipements/2 renvoie une erreur 500 | Paramètre déclaré string $id, puis converti avec (int) dans la méthode |
-| | 3 | | | |
+| 15h52 | 3 | Six routes déclarées avec Flight, PretController migré (champs lus dans query et data par la fonction champ()), Flight::redirect() après l'enregistrement et le retour, Flight::map('notFound') et Flight::map('methodNotFound') qui appellent erreur(), chemin_courant() lit Flight::request()->url. Suppression de Router.php, Request.php et Controller.php | La 405 par défaut de Flight affiche un texte brut (Method Not Allowed. Allowed Methods are: POST) sans la mise en page | methodNotFound redéfini avec Flight::map pour afficher la page d'erreur habituelle, comme pour notFound |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -68,14 +68,16 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| `GET /` | | |
-| `GET /equipements/2` | | |
-| `GET /equipements/abc` | | |
-| `GET /equipements/999` | | |
-| `POST /prets/nouveau` avec des données invalides | | |
-| `POST /prets/nouveau` avec des données valides (code de redirection) | | |
-| `GET /prets/3/retour` (route déclarée en POST seulement) | | |
-| `php tests/modeles.php` | | |
+| `GET /` | 200, page d'accueil avec le décompte par état | Oui |
+| `GET /equipements/2` | 200, fiche PC-014 avec l'historique des prêts | Oui |
+| `GET /equipements/abc` | 404, page « Page introuvable. » : la contrainte [0-9]+ refuse abc, aucune route ne correspond | Oui |
+| `GET /equipements/999` | 404, page « Équipement introuvable. » renvoyée par le contrôleur | Oui |
+| `POST /prets/nouveau` avec des données invalides | 200, formulaire réaffiché avec la liste des erreurs et la saisie conservée | Oui |
+| `POST /prets/nouveau` avec des données valides (code de redirection) | 303 See Other, Location: /equipements/3 (302 à la séance 4) | Oui, code différent de la séance 4 |
+| `GET /prets/3/retour` (route déclarée en POST seulement) | 405, page « Méthode non autorisée pour cette adresse. » | Oui |
+| `php tests/modeles.php` | 15 vérifications OK, code de sortie 0 | Oui |
+
+Autres vérifications : POST /prets/4/retour répond 303 puis 409 au deuxième envoi, POST /prets/99/retour répond 404, POST /equipements répond 405, /index.php, /data/pret.sqlite et /vendor/autoload.php répondent 404, la recherche ?q=ra garde Caméra et Raspberry Pi, le lien Retards est actif sur /prets/retards. Captures dans journal/seance-05/captures/ : accueil.png, liste.png, detail.png, retards.png, erreur-404.png, erreur-405.png.
 
 ---
 
@@ -123,6 +125,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 |---|---|---|---|
 | bash: composer: command not found | Composer n'est pas installé, et php.exe est bloqué par Smart App Control | Composer lancé dans Docker (image composer:2) | Vérifier composer --version dès la mise en place |
 | App\Controllers\EquipementController::detail(): Argument #1 ($id) must be of type int, string given, called in /app/vendor/flightphp/core/flight/core/Dispatcher.php on line 344 (erreur 500 sur /equipements/2) | Flight passe les paramètres d'URL en chaînes, et Dispatcher.php est en strict_types=1 | detail(string $id) puis (int) $id dans la méthode | Déclarer les paramètres d'URL en string et convertir soi-même |
+| Method Not Allowed. Allowed Methods are: POST (texte brut, sans mise en page, sur GET /prets/3/retour) | Page 405 par défaut de Flight (Engine::_methodNotFound) | Flight::map('methodNotFound', ...) qui appelle erreur(405, ...) | Redéfinir notFound et methodNotFound dès la déclaration des routes |
 
 ---
 
