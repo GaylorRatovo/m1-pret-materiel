@@ -42,7 +42,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | 15h52 | 3 | Six routes déclarées avec Flight, PretController migré (champs lus dans query et data par la fonction champ()), Flight::redirect() après l'enregistrement et le retour, Flight::map('notFound') et Flight::map('methodNotFound') qui appellent erreur(), chemin_courant() lit Flight::request()->url. Suppression de Router.php, Request.php et Controller.php | La 405 par défaut de Flight affiche un texte brut (Method Not Allowed. Allowed Methods are: POST) sans la mise en page | methodNotFound redéfini avec Flight::map pour afficher la page d'erreur habituelle, comme pour notFound |
 | 16h08 | 4 | Tableau de comparaison séance 4 / Flight et conclusion | Estimer les lignes supprimées | Comptage avec wc -l des fichiers supprimés : Router.php 40, Request.php 30, Controller.php 31, autoload.php 12 |
 | 16h27 | 5 | Lecture de Route.php, Router.php, Engine.php et Dispatcher.php, tests curl -i de GET /prets/3/retour et d'une redirection | Après une modification, le serveur dans Docker servait parfois encore l'ancienne version du fichier | Attendre une ou deux secondes avant de relancer curl (synchronisation du dossier monté dans le conteneur) |
-| | 6 | | | |
+| 16h53 | 6 | Défi B : routes /prets/... regroupées avec Flight::group('/prets'), filtre Flight::before('start') qui écrit chaque requête dans data/acces.log, data/*.log ajouté au .gitignore | Savoir si les requêtes qui finissent en 404 ou 405 sont aussi journalisées | Le filtre s'exécute avant start, donc avant le routage : test avec /rien et GET /prets/3/retour, les deux lignes apparaissent dans le fichier |
 
 ### Questions posées par le TP
 
@@ -109,23 +109,23 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : mise en place et partie 1, niveau 1 (message d'erreur)
+- **Essai seul avant le prompt (durée, résultat)** : 10 minutes, composer --version renvoie command not found, et l'installeur de Composer pour Windows a besoin de php.exe, toujours bloqué par Smart App Control
+- **Prompt envoyé** : comment utiliser Composer sans l'installer sur Windows, puisque PHP tourne déjà dans Docker ?
+- **Réponse retenue (résumé)** : lancer l'image officielle composer:2 en montant le dossier du projet : docker run --rm -v dossier:/app -w /app composer:2 composer require flightphp/core
+- **Réponse rejetée ou modifiée, avec la raison** : installer PHP et Composer dans WSL, rejeté pour garder le même outil (Docker) qu'à la séance 4
+- **Vérification effectuée (documentation, test, relecture du code)** : composer --version affiche 2.11.4, composer.json, composer.lock et vendor/ sont créés, les tests passent avec vendor/autoload.php
+- **Apprentissage (une phrase, avec vos mots)** : un outil en ligne de commande peut tourner dans un conteneur et travailler sur mes fichiers sans rien installer sur Windows.
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : partie 2, niveau 1 (message d'erreur)
+- **Essai seul avant le prompt (durée, résultat)** : 10 minutes, la page /equipements/2 renvoie 500 sans détail ; j'ai activé flight.debug pour lire le message, sans comprendre pourquoi "2" n'est pas accepté alors que PHP convertit d'habitude
+- **Prompt envoyé** : pourquoi detail(int $id) provoque must be of type int, string given avec Flight, alors que PHP convertit normalement "2" en 2 ?
+- **Réponse retenue (résumé)** : Dispatcher.php déclare strict_types=1 ; le mode strict dépend du fichier qui fait l'appel, ici celui de Flight, donc aucune conversion automatique
+- **Réponse rejetée ou modifiée, avec la raison** : modifier Dispatcher.php ou ajouter un filtre qui convertit les paramètres, rejeté : on ne touche jamais à vendor/ (écrasé à chaque composer install), et le sujet demande que la méthode convertisse elle-même
+- **Vérification effectuée (documentation, test, relecture du code)** : lecture de la ligne 3 (declare(strict_types=1)) et de la ligne 344 de Dispatcher.php, puis test avec string $id et (int) : 200
+- **Apprentissage (une phrase, avec vos mots)** : declare(strict_types=1) s'applique au fichier qui appelle la fonction, pas à celui qui la déclare.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -145,10 +145,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-05/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : B, groupe de routes et filtre
+- **Démarche suivie** : dans config/routes.php, les quatre routes /prets/... sont déclarées dans Flight::group('/prets', function () { ... }) avec des chemins courts (GET /nouveau, POST /@id:[0-9]+/retour) : Flight ajoute le préfixe. Le filtre est Flight::before('start', ...) : il s'exécute avant le routage, pour chaque requête, et ajoute une ligne date, adresse IP, méthode, adresse dans data/acces.log avec file_put_contents(..., FILE_APPEND | LOCK_EX). data/*.log est ignoré par git.
+- **Résultat** (captures dans `journal/seance-05/captures/`) : les six routes répondent comme avant (200, 303, 404, 405, 409), et data/acces.log contient par exemple les lignes 2026-12-29 11:22:07 172.17.0.1 GET /, puis 2026-12-29 11:22:08 172.17.0.1 GET /rien, 2026-12-29 11:22:08 172.17.0.1 GET /prets/3/retour et 2026-12-29 11:22:08 172.17.0.1 POST /prets/nouveau
+- **Limites constatées** : l'heure est en UTC (fuseau par défaut de PHP dans le conteneur, 11h22 au lieu de 14h22) ; le filtre écrit avant le routage, donc il ne note pas le code de réponse ; le fichier grossit sans fin, sans rotation ; il journalise toutes les requêtes, pas seulement celles du groupe /prets (pour cela, il faudrait passer un middleware en troisième argument de Flight::group).
 
 ---
 
@@ -187,9 +187,9 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 - **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
 - **Part du travail assistée par l'IA** (estimation en %) :
 - **Résultat de l'installation de Docker (pour la séance 6)** :
-  1.
-  2.
-  3.
+  1. Docker Desktop déjà installé sous Windows 11 Pro (utilisé depuis la séance 4 pour PHP)
+  2. docker --version : Docker version 29.6.2, build dfc4efb
+  3. docker run hello-world : Hello from Docker!
 - **Question à poser en début de séance 6** :
 
 ### Niveau perçu après la séance
