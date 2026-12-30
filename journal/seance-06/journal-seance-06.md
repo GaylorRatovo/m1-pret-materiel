@@ -40,7 +40,7 @@ docker --version affiche Docker version 29.6.2, build dfc4efb. docker run hello-
 | 13h00 | 3 | Écrit docker-compose.yml (service web, port 8080:80, variable DB_FILE, volume donnees sur /var/www/html/data) ; config.php lit DB_FILE avec getenv() et garde le chemin de la séance 5 par défaut ; docker compose up --build, prêt créé, down puis up : le prêt est toujours là | Pour vérifier l'application sans Docker, PHP sous Windows était bloqué par Smart App Control (voir section 6) | Installé XAMPP 8.2.12, dont le PHP n'est pas bloqué : php -S localhost:8000 -t public et php tests/modeles.php fonctionnent sur la machine hôte |
 | 22h20 | 4 | Expérience A : avec volume, avec down -v, sans volume (lignes volumes en commentaire), puis volume rétabli ; docker volume inspect | Le premier prêt de test ne se créait pas : le formulaire revenait avec Cet équipement n'est pas disponible. | L'équipement 4 est En panne ; j'ai utilisé les équipements 1 et 3, disponibles |
 | 22h35 | 5 | Expérience B : deux constructions de suite, modification d'une vue puis de composer.json, docker history et docker images | Après avoir modifié la vue, toutes les couches restaient en cache | Mon ajout était identique à celui d'un essai précédent, déjà en cache : le cache se base sur le contenu des fichiers. Avec un contenu nouveau, COPY . . et les couches suivantes sont refaites |
-| | 6 | | | |
+| 23h00 | 6 | Défi B : healthcheck curl sur http://localhost/ dans docker-compose.yml, état vérifié avec docker compose ps, puis panne simulée en renommant public/index.php dans le conteneur | Il fallait une commande de test présente dans l'image | curl est déjà installé dans l'image php:8.3-apache (which curl le trouve), pas besoin de l'ajouter |
 
 ### Questions posées par le TP
 
@@ -152,10 +152,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-06/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : B, contrôle de santé.
+- **Démarche suivie** : ajouté au service web un bloc healthcheck qui lance curl -fsS -o /dev/null http://localhost/ toutes les 10 s, avec 3 s maximum par essai, 3 échecs avant l'état unhealthy et 5 s de délai au démarrage. L'option -f fait échouer curl quand la réponse est une erreur HTTP (4xx ou 5xx) : le contrôle vérifie que la page répond vraiment, pas seulement que le port est ouvert. Pour vérifier qu'une panne est détectée, j'ai renommé public/index.php dans le conteneur, puis je l'ai remis.
+- **Résultat** (captures dans `journal/seance-06/captures/`) : docker compose ps affiche Up 1 second (health: starting), puis Up 14 seconds (healthy). Pendant la panne, curl répond trois fois curl: (22) The requested URL returned error: 403 et l'état passe à unhealthy ; une fois index.php remis, il revient à healthy. Captures de l'application conteneurisée : accueil.png, liste.png, detail-pret-conserve.png (prêt conservé grâce au volume) et retards.png.
+- **Limites constatées** : avec docker compose, un conteneur unhealthy est seulement signalé, il n'est pas redémarré tout seul. Le test ne regarde que la page d'accueil : si l'écriture dans la base échouait, l'état resterait healthy. Et curl doit être présent dans l'image.
 
 ---
 
