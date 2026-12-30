@@ -35,7 +35,7 @@ docker --version affiche Docker version 29.6.2, build dfc4efb. docker run hello-
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 11h55 | 1 | Lancé hello-world, php:8.3-cli php -v (PHP 8.3.38) et php -m (PDO, pdo_sqlite et sqlite3 présents), docker images et docker ps -a, puis composer install et les 15 tests de l'application dans des conteneurs, sans PHP installé pour cela | docker ps -a montre aussi d'anciens conteneurs arrêtés d'autres projets, qui restent tant qu'on ne les supprime pas | C'est justement ce que l'option --rm évite : mes conteneurs de test disparaissent dès qu'ils s'arrêtent |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -46,7 +46,7 @@ docker --version affiche Docker version 29.6.2, build dfc4efb. docker run hello-
 
 **Partie 1 : que signifie l'option `--rm` ? Que fait l'option `-v` ? Pourquoi la version de PHP du conteneur peut-elle différer de celle de votre machine sans que cela pose problème ?**
 
-> Réponse :
+> Réponse : --rm supprime le conteneur dès qu'il s'arrête, sinon il reste dans la liste de docker ps -a comme les anciens conteneurs arrêtés que j'y vois. -v monte un dossier de la machine dans le conteneur : avec -v "$(pwd)":/app, le dossier du projet apparaît dans /app, donc composer install écrit vendor/ sur ma machine et les tests lisent mon code. La version de PHP du conteneur (8.3.38) vient de l'image php:8.3-cli et ne dépend pas de la machine : chaque conteneur emporte son propre PHP, isolé du reste, donc on peut avoir PHP 8.3 dans le conteneur et PHP 8.2 (XAMPP) sur Windows sans conflit, et tous ceux qui utilisent la même image obtiennent exactement la même version.
 
 **Partie 2 : pourquoi copier `composer.json` et `composer.lock` avant le reste du code ? Que se passe-t-il à la deuxième construction sans modification ? Pourquoi Apache sert-il `public/` et pas la racine du projet ?**
 
