@@ -37,7 +37,7 @@ docker --version affiche Docker version 29.6.2, build dfc4efb. docker run hello-
 |---|---|---|---|---|
 | 11h55 | 1 | Lancé hello-world, php:8.3-cli php -v (PHP 8.3.38) et php -m (PDO, pdo_sqlite et sqlite3 présents), docker images et docker ps -a, puis composer install et les 15 tests de l'application dans des conteneurs, sans PHP installé pour cela | docker ps -a montre aussi d'anciens conteneurs arrêtés d'autres projets, qui restent tant qu'on ne les supprime pas | C'est justement ce que l'option --rm évite : mes conteneurs de test disparaissent dès qu'ils s'arrêtent |
 | 12h20 | 2 | Créé docker/apache.conf et docker/entrypoint.sh, complété le Dockerfile (php, public, application, install, 80, entrypoint.sh), écrit .dockerignore, construit l'image pret-materiel et lancé docker run --rm -p 8080:80 : 200 sur /, /equipements et /equipements/2, 404 sur /data/pret.sqlite et /vendor/autoload.php | Sous Git Bash, docker run pret-materiel ls -la /var/www/html répondait cannot access 'C:/Program Files/Git/var/www/html' | MSYS_NO_PATHCONV=1 devant la commande. J'ai aussi ajouté un .gitattributes (eol=lf pour les .sh) pour que Git sous Windows ne mette pas de fins de ligne CRLF dans entrypoint.sh, que sh ne saurait pas lire |
-| | 3 | | | |
+| 13h00 | 3 | Écrit docker-compose.yml (service web, port 8080:80, variable DB_FILE, volume donnees sur /var/www/html/data) ; config.php lit DB_FILE avec getenv() et garde le chemin de la séance 5 par défaut ; docker compose up --build, prêt créé, down puis up : le prêt est toujours là | Pour vérifier l'application sans Docker, PHP sous Windows était bloqué par Smart App Control (voir section 6) | Installé XAMPP 8.2.12, dont le PHP n'est pas bloqué : php -S localhost:8000 -t public et php tests/modeles.php fonctionnent sur la machine hôte |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -75,7 +75,7 @@ Fichier docker/entrypoint.sh :
 
 **Partie 3 : pourquoi la configuration vient-elle de l'environnement plutôt que du code ? Quelle différence entre `docker compose down` et `docker compose down -v` ?**
 
-> Réponse :
+> Réponse : Le même code doit tourner partout sans être modifié : sur ma machine avec data/pret.sqlite, dans le conteneur avec /var/www/html/data/pret.sqlite, et plus tard sur un serveur avec d'autres valeurs et des mots de passe qu'on ne doit pas versionner. C'est celui qui lance l'application qui fournit la configuration ; config.php lit DB_FILE avec getenv() et garde le chemin de la séance 5 par défaut, donc l'application marche encore sans Docker. docker compose down arrête et supprime les conteneurs et le réseau mais garde le volume donnees : au prochain up, la base et les prêts sont toujours là. docker compose down -v supprime en plus les volumes : la base est perdue et l'entrée la recrée au démarrage suivant (message Première exécution dans les logs).
 
 **Partie 4 : où Docker stocke-t-il le volume sur votre machine (`docker volume inspect`) ? Quelles données de votre application méritent-elles un volume ?**
 
@@ -91,13 +91,13 @@ Fichier docker/entrypoint.sh :
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| `docker compose up --build` : application accessible sur `http://localhost:8080` | | |
-| Logs du premier démarrage : création de la base | | |
-| Logs d'un second démarrage : pas de recréation | | |
-| Prêt créé, puis `docker compose down` et `docker compose up` : prêt présent ? | | |
+| `docker compose up --build` : application accessible sur `http://localhost:8080` | 200 sur /, /equipements et /equipements/2, 404 sur /rien et /data/pret.sqlite, 405 pour POST /equipements | Oui |
+| Logs du premier démarrage : création de la base | Première exécution : création de la base, puis Base créée : 4 équipements, puis le démarrage d'Apache | Oui |
+| Logs d'un second démarrage : pas de recréation | Aucun message de création, Apache démarre directement | Oui |
+| Prêt créé, puis `docker compose down` et `docker compose up` : prêt présent ? | Le prêt de Rakoto Jean (équipement 1) est toujours affiché | Oui |
 | `docker compose down -v` puis `docker compose up` : état de la base | | |
-| Application lancée sans Docker (`php -S localhost:8000 -t public`) | | |
-| `php tests/modeles.php` sur la machine hôte | | |
+| Application lancée sans Docker (`php -S localhost:8000 -t public`) | Avec le PHP 8.2.12 de XAMPP : init.php crée data/pret.sqlite (chemin par défaut), 200 sur /, /equipements et /equipements/2, 404 sur /rien | Oui |
+| `php tests/modeles.php` sur la machine hôte | 15 vérifications OK, Toutes les vérifications réussissent. | Oui |
 
 ---
 
@@ -145,6 +145,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
 | ls: cannot access 'C:/Program Files/Git/var/www/html': No such file or directory (docker run pret-materiel ls -la /var/www/html lancé sous Git Bash) | Git Bash convertit les chemins qui commencent par / en chemins Windows avant de les passer à docker | MSYS_NO_PATHCONV=1 devant la commande | Utiliser PowerShell, ou cette variable sous Git Bash |
+| Une stratégie de contrôle d'application a bloqué ce fichier (ext\php_pdo_sqlite.dll, au démarrage du PHP 8.3 installé avec winget) | Smart App Control de Windows 11 bloque les fichiers non signés que Microsoft ne connaît pas encore, ce qui est le cas des versions récentes de PHP | Installé XAMPP 8.2.12, dont les fichiers ne sont pas bloqués, et ajouté C:\xampp\php au PATH | Vérifier php -m après une installation ; à défaut, lancer PHP dans un conteneur comme en partie 1 |
 
 ---
 
