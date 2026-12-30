@@ -38,7 +38,7 @@ docker --version affiche Docker version 29.6.2, build dfc4efb. docker run hello-
 | 11h55 | 1 | Lancé hello-world, php:8.3-cli php -v (PHP 8.3.38) et php -m (PDO, pdo_sqlite et sqlite3 présents), docker images et docker ps -a, puis composer install et les 15 tests de l'application dans des conteneurs, sans PHP installé pour cela | docker ps -a montre aussi d'anciens conteneurs arrêtés d'autres projets, qui restent tant qu'on ne les supprime pas | C'est justement ce que l'option --rm évite : mes conteneurs de test disparaissent dès qu'ils s'arrêtent |
 | 12h20 | 2 | Créé docker/apache.conf et docker/entrypoint.sh, complété le Dockerfile (php, public, application, install, 80, entrypoint.sh), écrit .dockerignore, construit l'image pret-materiel et lancé docker run --rm -p 8080:80 : 200 sur /, /equipements et /equipements/2, 404 sur /data/pret.sqlite et /vendor/autoload.php | Sous Git Bash, docker run pret-materiel ls -la /var/www/html répondait cannot access 'C:/Program Files/Git/var/www/html' | MSYS_NO_PATHCONV=1 devant la commande. J'ai aussi ajouté un .gitattributes (eol=lf pour les .sh) pour que Git sous Windows ne mette pas de fins de ligne CRLF dans entrypoint.sh, que sh ne saurait pas lire |
 | 13h00 | 3 | Écrit docker-compose.yml (service web, port 8080:80, variable DB_FILE, volume donnees sur /var/www/html/data) ; config.php lit DB_FILE avec getenv() et garde le chemin de la séance 5 par défaut ; docker compose up --build, prêt créé, down puis up : le prêt est toujours là | Pour vérifier l'application sans Docker, PHP sous Windows était bloqué par Smart App Control (voir section 6) | Installé XAMPP 8.2.12, dont le PHP n'est pas bloqué : php -S localhost:8000 -t public et php tests/modeles.php fonctionnent sur la machine hôte |
-| | 4 | | | |
+| 22h20 | 4 | Expérience A : avec volume, avec down -v, sans volume (lignes volumes en commentaire), puis volume rétabli ; docker volume inspect | Le premier prêt de test ne se créait pas : le formulaire revenait avec Cet équipement n'est pas disponible. | L'équipement 4 est En panne ; j'ai utilisé les équipements 1 et 3, disponibles |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -79,7 +79,7 @@ Fichier docker/entrypoint.sh :
 
 **Partie 4 : où Docker stocke-t-il le volume sur votre machine (`docker volume inspect`) ? Quelles données de votre application méritent-elles un volume ?**
 
-> Réponse :
+> Réponse : docker volume inspect seance-06_donnees donne le Mountpoint /var/lib/docker/volumes/seance-06_donnees/_data, avec le pilote local. Avec Docker Desktop sous Windows, ce chemin n'est pas directement sur mon disque C: : il est dans la machine virtuelle Linux de Docker Desktop (WSL 2), c'est pourquoi je ne le vois pas dans l'explorateur. Ce qui mérite un volume, ce sont les données créées pendant l'utilisation et qu'on ne peut pas reconstruire à partir du code : la base pret.sqlite (équipements et prêts) et le journal des accès data/acces.log ajouté à la séance 5. Le code, vendor/ et la configuration n'en ont pas besoin, ils viennent de l'image.
 
 **Partie 5 : que se passerait-il à chaque modification de code si `COPY composer...` et `RUN composer install` venaient après `COPY . .` ?**
 
@@ -95,7 +95,7 @@ Fichier docker/entrypoint.sh :
 | Logs du premier démarrage : création de la base | Première exécution : création de la base, puis Base créée : 4 équipements, puis le démarrage d'Apache | Oui |
 | Logs d'un second démarrage : pas de recréation | Aucun message de création, Apache démarre directement | Oui |
 | Prêt créé, puis `docker compose down` et `docker compose up` : prêt présent ? | Le prêt de Rakoto Jean (équipement 1) est toujours affiché | Oui |
-| `docker compose down -v` puis `docker compose up` : état de la base | | |
+| `docker compose down -v` puis `docker compose up` : état de la base | Volume supprimé, base recréée avec les 4 équipements de départ, le prêt a disparu | Oui |
 | Application lancée sans Docker (`php -S localhost:8000 -t public`) | Avec le PHP 8.2.12 de XAMPP : init.php crée data/pret.sqlite (chemin par défaut), 200 sur /, /equipements et /equipements/2, 404 sur /rien | Oui |
 | `php tests/modeles.php` sur la machine hôte | 15 vérifications OK, Toutes les vérifications réussissent. | Oui |
 
@@ -103,7 +103,7 @@ Fichier docker/entrypoint.sh :
 
 ## 4. Expériences A et B (parties 4 et 5)
 
-- **Expérience A : résultat avec volume, avec `down -v`, sans volume** :
+- **Expérience A : résultat avec volume, avec `down -v`, sans volume** : avec le volume, le prêt de Rabe Paul (équipement 3) est toujours présent après down puis up -d, et les logs n'affichent pas de création. Avec down -v, le volume seance-06_donnees est supprimé, l'entrée affiche Première exécution : création de la base et Base créée : 4 équipements, et le prêt a disparu. Sans volume, le prêt de Rasoa Marie est visible, puis il disparaît après down et up -d et la base est recréée, car elle vivait dans le conteneur supprimé. Volume rétabli ensuite : un nouveau prêt survit de nouveau à down et up.
 - **Expérience B : durée de la 2e construction sans modification** :
 - **Expérience B : couches recalculées après modification d'une vue, puis de `composer.json`** :
 - **Expérience B : taille de l'image et couche la plus lourde** :
@@ -146,6 +146,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 |---|---|---|---|
 | ls: cannot access 'C:/Program Files/Git/var/www/html': No such file or directory (docker run pret-materiel ls -la /var/www/html lancé sous Git Bash) | Git Bash convertit les chemins qui commencent par / en chemins Windows avant de les passer à docker | MSYS_NO_PATHCONV=1 devant la commande | Utiliser PowerShell, ou cette variable sous Git Bash |
 | Une stratégie de contrôle d'application a bloqué ce fichier (ext\php_pdo_sqlite.dll, au démarrage du PHP 8.3 installé avec winget) | Smart App Control de Windows 11 bloque les fichiers non signés que Microsoft ne connaît pas encore, ce qui est le cas des versions récentes de PHP | Installé XAMPP 8.2.12, dont les fichiers ne sont pas bloqués, et ajouté C:\xampp\php au PATH | Vérifier php -m après une installation ; à défaut, lancer PHP dans un conteneur comme en partie 1 |
+| Cet équipement n'est pas disponible. (formulaire /prets/nouveau, réponse 200 au lieu de la redirection 303) | L'équipement 4 est En panne, la règle du modèle refuse le prêt | Prêts de test créés sur les équipements 1 et 3, disponibles | Regarder l'état de l'équipement avant de créer un prêt de test |
 
 ---
 
