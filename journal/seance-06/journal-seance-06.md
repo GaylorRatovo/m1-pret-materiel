@@ -39,7 +39,7 @@ docker --version affiche Docker version 29.6.2, build dfc4efb. docker run hello-
 | 12h20 | 2 | Créé docker/apache.conf et docker/entrypoint.sh, complété le Dockerfile (php, public, application, install, 80, entrypoint.sh), écrit .dockerignore, construit l'image pret-materiel et lancé docker run --rm -p 8080:80 : 200 sur /, /equipements et /equipements/2, 404 sur /data/pret.sqlite et /vendor/autoload.php | Sous Git Bash, docker run pret-materiel ls -la /var/www/html répondait cannot access 'C:/Program Files/Git/var/www/html' | MSYS_NO_PATHCONV=1 devant la commande. J'ai aussi ajouté un .gitattributes (eol=lf pour les .sh) pour que Git sous Windows ne mette pas de fins de ligne CRLF dans entrypoint.sh, que sh ne saurait pas lire |
 | 13h00 | 3 | Écrit docker-compose.yml (service web, port 8080:80, variable DB_FILE, volume donnees sur /var/www/html/data) ; config.php lit DB_FILE avec getenv() et garde le chemin de la séance 5 par défaut ; docker compose up --build, prêt créé, down puis up : le prêt est toujours là | Pour vérifier l'application sans Docker, PHP sous Windows était bloqué par Smart App Control (voir section 6) | Installé XAMPP 8.2.12, dont le PHP n'est pas bloqué : php -S localhost:8000 -t public et php tests/modeles.php fonctionnent sur la machine hôte |
 | 22h20 | 4 | Expérience A : avec volume, avec down -v, sans volume (lignes volumes en commentaire), puis volume rétabli ; docker volume inspect | Le premier prêt de test ne se créait pas : le formulaire revenait avec Cet équipement n'est pas disponible. | L'équipement 4 est En panne ; j'ai utilisé les équipements 1 et 3, disponibles |
-| | 5 | | | |
+| 22h35 | 5 | Expérience B : deux constructions de suite, modification d'une vue puis de composer.json, docker history et docker images | Après avoir modifié la vue, toutes les couches restaient en cache | Mon ajout était identique à celui d'un essai précédent, déjà en cache : le cache se base sur le contenu des fichiers. Avec un contenu nouveau, COPY . . et les couches suivantes sont refaites |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -83,7 +83,7 @@ Fichier docker/entrypoint.sh :
 
 **Partie 5 : que se passerait-il à chaque modification de code si `COPY composer...` et `RUN composer install` venaient après `COPY . .` ?**
 
-> Réponse :
+> Réponse : COPY . . change à chaque modification du code. Si COPY composer... et RUN composer install venaient après, leur cache serait perdu à chaque fois : Docker relancerait composer install et téléchargerait de nouveau toutes les dépendances, même sans avoir touché composer.json. Dans mon expérience, une modification de composer.json, qui refait composer install, a pris 9,8 s contre 5,4 s pour une simple vue ; avec plus de dépendances l'écart serait bien plus grand.
 
 ---
 
@@ -104,9 +104,9 @@ Fichier docker/entrypoint.sh :
 ## 4. Expériences A et B (parties 4 et 5)
 
 - **Expérience A : résultat avec volume, avec `down -v`, sans volume** : avec le volume, le prêt de Rabe Paul (équipement 3) est toujours présent après down puis up -d, et les logs n'affichent pas de création. Avec down -v, le volume seance-06_donnees est supprimé, l'entrée affiche Première exécution : création de la base et Base créée : 4 équipements, et le prêt a disparu. Sans volume, le prêt de Rasoa Marie est visible, puis il disparaît après down et up -d et la base est recréée, car elle vivait dans le conteneur supprimé. Volume rétabli ensuite : un nouveau prêt survit de nouveau à down et up.
-- **Expérience B : durée de la 2e construction sans modification** :
-- **Expérience B : couches recalculées après modification d'une vue, puis de `composer.json`** :
-- **Expérience B : taille de l'image et couche la plus lourde** :
+- **Expérience B : durée de la 2e construction sans modification** : 3,1 s, toutes les couches viennent du cache.
+- **Expérience B : couches recalculées après modification d'une vue, puis de `composer.json`** : après modification de app/Views/accueil.php, 4 couches sont refaites (COPY . ., composer dump-autoload, COPY entrypoint.sh et chmod), en 5,4 s. Après ajout d'une description dans composer.json, 6 couches sont refaites (COPY composer.json composer.lock, composer install puis les 4 mêmes), en 9,8 s. Les couches du dessus (Apache, apt-get, Composer) restent en cache. Les deux fichiers ont été remis dans leur état d'origine après l'expérience.
+- **Expérience B : taille de l'image et couche la plus lourde** : docker images indique 775 Mo sur le disque (196 Mo compressés). La couche la plus lourde fait 365 Mo, c'est le RUN apt-get de l'image de base php:8.3-apache ; parmi mes couches, la plus lourde est apt-get install git unzip (38 Mo), puis composer install (492 ko).
 
 ---
 
@@ -126,13 +126,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : Partie 5, niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : 5 min, j'avais modifié une vue mais toutes les couches restaient CACHED ; je pensais que le cache regardait la date des fichiers
+- **Prompt envoyé** : Pourquoi docker build met toutes les couches en CACHED alors que j'ai modifié un fichier de app/Views/ ?
+- **Réponse retenue (résumé)** : le cache de COPY se base sur le contenu des fichiers (une empreinte), pas sur leur date ; mon ajout était exactement le même qu'à un essai précédent, dont les couches étaient déjà en cache
+- **Réponse rejetée ou modifiée, avec la raison** : l'IA proposait docker build --no-cache ; rejeté, car cela refait toutes les couches et fausse la mesure demandée
+- **Vérification effectuée (documentation, test, relecture du code)** : nouvelle modification avec un contenu différent : COPY . . et les 3 couches suivantes sont refaites
+- **Apprentissage (une phrase, avec vos mots)** : Docker compare le contenu des fichiers copiés, pas leur date.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
