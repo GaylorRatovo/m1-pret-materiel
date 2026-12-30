@@ -5,10 +5,10 @@
 | **Numéro ETU** | ETU003361 |
 | **Nom et prénom** | RATOVONJANAHARY Gaylor |
 | **Date** | 30/12/2026 |
-| **Durée réelle** | |
+| **Durée réelle** | environ 2 h 50 en deux temps : de 11h10 à 13h00 (mise en place et parties 1 à 3), puis de 22h00 à 23h05 (parties 4 à 6 et bilan) |
 | **Dépôt public** | [github.com/GaylorRatovo/m1-pret-materiel](https://github.com/GaylorRatovo/m1-pret-materiel) |
 | **Chemin de ce journal** | `journal/seance-06/journal-seance-06.md` |
-| **Dernier commit** | |
+| **Dernier commit** | 748bbbe (Merge branch 'feature/defi-healthcheck') |
 | **Système et version de Docker** | Windows 11 Pro, Docker Desktop avec Docker 29.6.2 (build dfc4efb) et Docker Compose v5.3.1, PHP 8.2.12 de XAMPP sur la machine hôte |
 
 ---
@@ -163,60 +163,60 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Différence entre une image et un conteneur**
 
-> 
+> L'image est un modèle figé en lecture seule, fait de couches : le système, PHP, Apache et le code de l'application. Le conteneur est une instance de cette image en train de tourner, isolée de la machine ; à partir d'une même image on peut lancer plusieurs conteneurs, et supprimer un conteneur ne touche pas l'image.
 
 **2. Rôle d'un volume et exemple de donnée à y placer**
 
-> 
+> Un volume est un espace de stockage géré par Docker qui survit à la suppression du conteneur. On y met les données créées pendant l'utilisation : ici la base pret.sqlite avec les équipements et les prêts, montée sur /var/www/html/data par le volume donnees.
 
 **3. Pourquoi l'ordre des instructions d'un `Dockerfile` influence-t-il la durée de construction ?**
 
-> 
+> Chaque instruction crée une couche gardée en cache. Dès qu'une couche change, toutes les couches suivantes sont refaites. On place donc en haut ce qui change rarement (Apache, outils, dépendances Composer) et en bas ce qui change souvent (le code) : une modification de vue ne refait que 4 couches, alors qu'une modification de composer.json refait aussi composer install.
 
 **4. Pourquoi lire la configuration dans les variables d'environnement ?**
 
-> 
+> Pour que le même code tourne partout sans modification : seule la valeur fournie au démarrage change (DB_FILE sur ma machine, dans le conteneur ou sur un serveur). Les mots de passe et chemins propres à une machine ne sont pas écrits dans les fichiers versionnés, et une valeur par défaut garde l'application utilisable sans Docker.
 
 **5. À quoi sert un fichier `.dockerignore` ?**
 
-> 
+> Il liste les fichiers que Docker ne doit pas envoyer à la construction de l'image : .git, vendor (refait dans l'image par composer install), les bases data/*.sqlite, le Dockerfile et les fichiers Compose. L'image est plus légère, ne contient pas mes données locales, et le cache n'est pas cassé par des fichiers inutiles.
 
 **6. Un avantage et une limite de Docker pour un projet d'étudiant**
 
-> 
+> Avantage : l'application tourne de la même façon chez tout le monde avec une seule commande, sans installer PHP ni Composer ; c'est ce qui m'a permis de travailler quand PHP était bloqué sur mon Windows. Limite : c'est lourd, l'image fait 775 Mo, Docker Desktop consomme beaucoup de mémoire, et il faut apprendre beaucoup de notions nouvelles (couches, volumes, chemins sous Windows).
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : le volume, les données survivent à docker compose down mais pas à docker compose down -v, et sans volume elles disparaissent avec le conteneur.
+- **Une notion encore floue** : le cache de construction, savoir exactement quand une couche est refaite (le contenu des fichiers compte, pas leur date, et tout ce qui suit est refait).
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : docker/entrypoint.sh, dernière ligne, exec "$@".
+- **Part du travail assistée par l'IA** (estimation en %) : 30 %
 - **Trois différences imaginées entre SQLite et un serveur de base de données (pour la séance 7)** :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 7** :
+  1. SQLite est un fichier que PHP ouvre directement ; un serveur est un programme qu'on joint par le réseau avec un hôte, un port et un nom de base.
+  2. Un serveur gère des utilisateurs avec mots de passe et peut servir plusieurs applications en même temps.
+  3. Avec Docker, le serveur tourne dans son propre conteneur avec son propre volume, au lieu d'un simple fichier dans data/.
+- **Question à poser en début de séance 7** : dans Compose, comment le conteneur web trouve-t-il le conteneur PostgreSQL (nom du service, réseau) ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Lancer et arrêter un conteneur | ☐ | ☐ | ☐ | ☐ |
-| Lire un `Dockerfile` | ☐ | ☐ | ☐ | ☐ |
-| Écrire un fichier Docker Compose | ☐ | ☐ | ☐ | ☐ |
-| Utiliser un volume pour conserver des données | ☐ | ☐ | ☐ | ☐ |
-| Configurer une application par variables d'environnement | ☐ | ☐ | ☐ | ☐ |
+| Lancer et arrêter un conteneur | ☐ | ☐ | ☐ | x |
+| Lire un `Dockerfile` | ☐ | ☐ | x | ☐ |
+| Écrire un fichier Docker Compose | ☐ | ☐ | x | ☐ |
+| Utiliser un volume pour conserver des données | ☐ | ☐ | x | ☐ |
+| Configurer une application par variables d'environnement | ☐ | ☐ | x | ☐ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `docker compose up --build` démarre l'application sur `http://localhost:8080`
-- [ ] Données conservées après `docker compose down`, supprimées par `docker compose down -v`
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-06/` du dépôt public
-- [ ] Captures dans `journal/seance-06/captures/`
-- [ ] Sources placées dans `seance-06/`, commits poussés
-- [ ] Tag `seance-06` créé et poussé
+- [x] `docker compose up --build` démarre l'application sur `http://localhost:8080`
+- [x] Données conservées après `docker compose down`, supprimées par `docker compose down -v`
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-06/` du dépôt public
+- [x] Captures dans `journal/seance-06/captures/`
+- [x] Sources placées dans `seance-06/`, commits poussés
+- [x] Tag `seance-06` créé et poussé
