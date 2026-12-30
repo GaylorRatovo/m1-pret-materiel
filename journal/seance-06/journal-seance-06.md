@@ -36,7 +36,7 @@ docker --version affiche Docker version 29.6.2, build dfc4efb. docker run hello-
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 11h55 | 1 | Lancé hello-world, php:8.3-cli php -v (PHP 8.3.38) et php -m (PDO, pdo_sqlite et sqlite3 présents), docker images et docker ps -a, puis composer install et les 15 tests de l'application dans des conteneurs, sans PHP installé pour cela | docker ps -a montre aussi d'anciens conteneurs arrêtés d'autres projets, qui restent tant qu'on ne les supprime pas | C'est justement ce que l'option --rm évite : mes conteneurs de test disparaissent dès qu'ils s'arrêtent |
-| | 2 | | | |
+| 12h20 | 2 | Créé docker/apache.conf et docker/entrypoint.sh, complété le Dockerfile (php, public, application, install, 80, entrypoint.sh), écrit .dockerignore, construit l'image pret-materiel et lancé docker run --rm -p 8080:80 : 200 sur /, /equipements et /equipements/2, 404 sur /data/pret.sqlite et /vendor/autoload.php | Sous Git Bash, docker run pret-materiel ls -la /var/www/html répondait cannot access 'C:/Program Files/Git/var/www/html' | MSYS_NO_PATHCONV=1 devant la commande. J'ai aussi ajouté un .gitattributes (eol=lf pour les .sh) pour que Git sous Windows ne mette pas de fins de ligne CRLF dans entrypoint.sh, que sh ne saurait pas lire |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -50,7 +50,28 @@ docker --version affiche Docker version 29.6.2, build dfc4efb. docker run hello-
 
 **Partie 2 : pourquoi copier `composer.json` et `composer.lock` avant le reste du code ? Que se passe-t-il à la deuxième construction sans modification ? Pourquoi Apache sert-il `public/` et pas la racine du projet ?**
 
-> Réponse :
+> Réponse : Docker garde chaque couche en cache tant que l'instruction et les fichiers qu'elle copie ne changent pas. En copiant d'abord composer.json et composer.lock, la couche composer install ne dépend que de ces deux fichiers : quand je modifie le code, seules COPY . . et les couches suivantes sont refaites, et les dépendances ne sont pas téléchargées de nouveau. À la deuxième construction sans modification, toutes les couches viennent du cache (CACHED) et la construction prend environ 3 secondes. Apache sert public/ parce que c'est le seul dossier qui doit être accessible par une adresse : la base dans data/ et le code de app/, config/ et vendor/ restent hors d'atteinte, comme avec php -S -t public aux séances précédentes (vérifié : /data/pret.sqlite et /vendor/autoload.php donnent 404).
+
+Explication ligne par ligne des fichiers fournis.
+
+Fichier docker/apache.conf :
+
+- Directory /var/www/html/public (balise ouvrante) : les règles qui suivent s'appliquent au dossier public du conteneur, la racine du site.
+- AllowOverride None : Apache ignore les fichiers .htaccess, toute la configuration est dans ce fichier.
+- Require all granted : tout le monde peut lire ce dossier ; sans cette ligne Apache refuse l'accès (erreur 403).
+- FallbackResource /index.php : quand l'adresse ne correspond à aucun fichier réel, par exemple /equipements/2, Apache donne la requête à index.php, le point d'entrée de Flight. C'est ce qui fait marcher les adresses de l'application.
+- /Directory (balise fermante) : fin du bloc.
+
+Fichier docker/entrypoint.sh :
+
+- #!/bin/sh : le script est exécuté par le shell sh.
+- set -e : le script s'arrête à la première commande qui échoue, au lieu de démarrer Apache avec une base mal créée.
+- cd /var/www/html : on se place dans le dossier de l'application, pour que les chemins relatifs (data/pret.sqlite, init.php) soient justes.
+- if [ ! -f "${DB_FILE:-data/pret.sqlite}" ]; then : si le fichier de la base n'existe pas encore. ${DB_FILE:-data/pret.sqlite} vaut la variable DB_FILE si elle est définie, sinon data/pret.sqlite.
+- echo "Première exécution : création de la base" : message visible dans docker compose logs, uniquement quand la base est créée.
+- runuser -u www-data -- php init.php : crée la base en tant qu'utilisateur www-data, celui d'Apache ; une base créée par root ne serait pas modifiable par Apache.
+- fi : fin du si.
+- exec "$@" : remplace le script par la commande reçue en arguments, ici le CMD apache2-foreground. Apache devient le processus principal du conteneur et reçoit directement le signal d'arrêt de docker stop.
 
 **Partie 3 : pourquoi la configuration vient-elle de l'environnement plutôt que du code ? Quelle différence entre `docker compose down` et `docker compose down -v` ?**
 
@@ -95,13 +116,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : Partie 2, niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : 10 min, j'ai complété les trous mais je ne comprenais pas comment ENTRYPOINT trouve entrypoint.sh sans chemin complet, ni le rôle de exec "$@" à la fin du script
+- **Prompt envoyé** : Dans un Dockerfile avec ENTRYPOINT ["entrypoint.sh"] et CMD ["apache2-foreground"], comment Docker trouve le script et que fait exec "$@" à la fin du script ?
+- **Réponse retenue (résumé)** : le script est copié dans /usr/local/bin, qui fait partie du PATH du conteneur. Docker lance l'ENTRYPOINT en lui donnant le CMD en arguments, donc "$@" vaut apache2-foreground, et exec remplace le shell par Apache, qui devient le processus principal
+- **Réponse rejetée ou modifiée, avec la raison** : l'IA proposait d'écrire le chemin complet /usr/local/bin/entrypoint.sh ; je garde la forme du sujet, qui fonctionne grâce au PATH
+- **Vérification effectuée (documentation, test, relecture du code)** : docker compose logs montre le message de l'entrée puis le démarrage d'Apache, et docker compose down arrête le conteneur tout de suite, signe qu'Apache reçoit bien le signal d'arrêt
+- **Apprentissage (une phrase, avec vos mots)** : l'entrée prépare le conteneur, puis passe la main à la vraie commande avec exec.
 
 ### Échange n° 2
 
@@ -123,7 +144,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| ls: cannot access 'C:/Program Files/Git/var/www/html': No such file or directory (docker run pret-materiel ls -la /var/www/html lancé sous Git Bash) | Git Bash convertit les chemins qui commencent par / en chemins Windows avant de les passer à docker | MSYS_NO_PATHCONV=1 devant la commande | Utiliser PowerShell, ou cette variable sous Git Bash |
 
 ---
 
